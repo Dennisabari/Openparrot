@@ -4,15 +4,17 @@
 
 [**Download Openparrot for Chrome (ZIP)**](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Installation guide](docs/chrome/README.md) · [See the extension in action](#try-it-in-chrome-without-a-terminal)
 
-New to computer-use AI? Open the Chrome side panel and choose **Try the demo**. You’ll compare prices, review a draft order and decide whether to let it proceed. The practice store is simulated, so you can explore both choices without spending money or connecting an AI account.
+**Chrome extension 0.2 · [Try the standalone software demo](https://github.com/Dennisabari/Openparrot/raw/refs/heads/main/Openparrot-Demo.html)**
+
+Download the HTML file and open it in a browser, or choose **Try the demo** in the extension. Watch Openparrot work through a software incident in Folio, a sample application. No terminal, login or API key required.
 
 I’m [Dennis Abari](https://www.linkedin.com/in/abaridennisjohn), a Software Engineer and Generalist AI Trainer. I built Openparrot to explore a question you can test on your own computer. **How do we give a model the ability to act while keeping a person in control of what happens next?**
 
-Imagine you ask an assistant to find the best price for twelve desk lamps. It finds a supplier and fills in an order for $384. Should it click **Submit request**? If you asked for a quote, the task is already complete.
+Six customer reports arrive before a release. Three describe disappearing edits. Can we reproduce the problem before filing an urgent ticket?
 
-![A completed request for twelve lamps with submission blocked and the draft saved](docs/preview.png)
+![Openparrot drafts a release blocker with evidence from two editor builds](docs/chrome/ticket.png)
 
-I use this example to teach three separate skills. The agent has to **observe** what is on the page, **decide** what to do next and **verify** what actually happened. You decide whether the proposed action is allowed. In the demo, a fixed rule stands in for your decision so you can see what a blocked action looks like.
+Openparrot filters the inbox, edits a document in two builds, switches documents and checks the saved text. One build silently loses the edit. Review the evidence and decide whether to create a sample issue. Download the report to see exactly what happened. The demo uses scripted browser actions and a deliberately faulty editor. [Follow the investigation](docs/walkthrough.md).
 
 [Run the demo](#try-it-in-two-minutes) · [Follow the pictures](docs/walkthrough.md) · [Integrate with your app](docs/integration.md) · [Contribute](CONTRIBUTING.md) · [Contact me](#talk-to-me)
 
@@ -22,15 +24,18 @@ I built the Chrome extension for anyone who wants to try Openparrot on a familia
 
 | What you want to do | How to start |
 | --- | --- |
-| Save an article or gather sources | Choose **Page notes** or **Collect links**. Both work locally. |
-| Open website data in Excel or Google Sheets | Choose **Export a table**, check the preview and download the CSV. |
+| Save an article or gather links | Choose **Page notes** or **Collect links**. Both work locally. |
+| Open website data in Excel or Google Sheets | Choose **Export a table**, pick the table you need, check the preview and download the CSV. |
+| Compare research across tabs | Save selected passages in **Research notebook**. Export the sources or request an AI brief with excerpts. |
+| Check a page for changes | Save a copy with **Compare page changes** and run it again at the same URL. |
+| Prepare for an application | Run **Form checklist** to identify required fields before entering information. |
 | Ask questions or fill a field | Choose **Connect AI** and enter your provider key. Review what will be shared before sending it. |
 
 **Installation preview** · [Download ZIP](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Illustrated setup guide](docs/chrome/README.md) · [Source code](extension)
 
 This preview is distributed through GitHub and isn’t listed in the Chrome Web Store. Extract the ZIP, open `chrome://extensions`, enable **Developer mode** and select **Load unpacked**. Choose the folder containing `manifest.json`. Click Openparrot in Chrome’s toolbar and choose **Try the demo**. This preview is installed manually on Windows, macOS and Linux.
 
-<img src="docs/chrome/home.png" width="30%" alt="Start a guided demonstration"> <img src="docs/chrome/approval.png" width="30%" alt="Approve or decline a practice submission"> <img src="docs/chrome/export.png" width="30%" alt="Review and download table data">
+<img src="docs/chrome/home.png" width="30%" alt="Start a guided demonstration"> <img src="docs/chrome/changes.png" width="30%" alt="Review added and removed text"> <img src="docs/chrome/export.png" width="30%" alt="Review and download table data">
 
 The extension works inside Chrome. For native desktop actions on Windows, macOS or Linux X11, use the [full agent](#run-an-agent-directly). [Tell me how the extension worked for you](https://github.com/Dennisabari/Openparrot/issues/new?template=review.md).
 
@@ -59,9 +64,7 @@ npm ci
 npm run demo
 ```
 
-The demo opens a local fixture in headless Chrome. A scripted buyer reads three quotes from the accessibility tree, calculates the best price for 12 lamps, fills the form and attempts to submit it. A fixed demo policy rejects the click. The script checks the form was never submitted and reads back the report it wrote.
-
-Expect **Harbor — 12 lamps for $384** and a temporary folder containing `preview.png` and `quote.md`. No model, account or purchase is involved. For a nonstandard Chrome installation set `PARROT_CHROME` to the browser executable.
+The automated demo runs the Folio investigation in headless Chrome, checks both test outcomes and declines issue creation. The printed folder contains an interactive HTML demo, a screenshot and the investigation log. For a nonstandard Chrome installation set `PARROT_CHROME` to the browser executable.
 
 ## Choose a workflow
 
@@ -71,7 +74,7 @@ Expect **Harbor — 12 lamps for $384** and a temporary folder containing `previ
 | Research a page | [Source collection](examples/research.json) | Page snapshot with source URL and a CSV of links |
 | Export a web table | [Inventory export](examples/inventory.json) | A CSV you can open in Excel or LibreOffice |
 | Prepare a request | [Draft form](examples/draft.json) | A filled form with a verified summary and saved snapshot |
-| Compare quotes | [Visual walkthrough](docs/walkthrough.md) | A checked total and a blocked submission |
+| Investigate a regression | [Visual walkthrough](docs/walkthrough.md) | Reproduction evidence and a release-blocking ticket draft |
 | Update a document | [File tutorial](docs/guide.md) | A revised text file and original backup |
 
 ![Equipment desk showing the source table and a draft for Studio to collect a desk lamp](docs/equipment.png)

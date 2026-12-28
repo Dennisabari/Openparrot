@@ -1,11 +1,25 @@
 import { inspect, csv } from "./page.js";
 import { providers, propose } from "./model.js";
+import { compare, report, brief } from "./research.js";
 const $ = (s) => document.querySelector(s);
 const main = $("main");
 const icon = (name) => '<img alt="" src="icons/' + name + '.svg">';
 const tools = [
+  [
+    "notebook",
+    "Research notebook",
+    "Collect quotes from multiple tabs",
+    "book-open",
+  ],
   ["notes", "Page notes", "Save the page text and source", "notebook-text"],
-  ["table", "Export a table", "Turn the first table into a CSV", "table-2"],
+  ["table", "Export a table", "Choose a table and save as CSV", "table-2"],
+  [
+    "changes",
+    "Compare page changes",
+    "Check a page against a saved copy",
+    "git-compare",
+  ],
+  ["fields", "Form checklist", "See fields and requirements", "clipboard-list"],
   ["links", "Collect links", "Gather links from this page", "link-2"],
 ];
 const { id: windowId } = await chrome.windows.getCurrent();
@@ -13,13 +27,15 @@ const active = async () =>
   (await chrome.tabs.query({ active: true, windowId }))[0];
 const key = "parrot" + windowId;
 const { [key]: session = {} } = await chrome.storage.session.get(key);
+let notes = session.notes || [],
+  snapshots = session.snapshots || [];
 let config = session.config,
   history = session.history || [],
   draft = "",
   controller,
   revision = 0;
 const persist = () =>
-  chrome.storage.session.set({ [key]: { config, history } });
+  chrome.storage.session.set({ [key]: { config, history, notes, snapshots } });
 function element(tag, txt, cls, parent = main) {
   const node = document.createElement(tag);
   node.textContent = txt;
@@ -60,7 +76,12 @@ async function home() {
     if (draft.trim()) run("ai", draft.trim());
   };
   for (const [mode, title, sub, img] of tools) {
-    const b = button("", () => run(mode, title), "tool", $("#tools"));
+    const b = button(
+      "",
+      () => (mode === "notebook" ? notebook() : run(mode, title)),
+      "tool",
+      $("#tools"),
+    );
     b.innerHTML =
       icon(img) +
       "<span>" +
@@ -161,12 +182,191 @@ function settings() {
       "wide",
     );
 }
+async function analyze() {
+  reset();
+  back();
+  controller = new AbortController();
+  const { signal } = controller;
+  element("h1", "Compare sources");
+  element(
+    "p",
+    "Your question and all saved passages will go to " +
+      config.provider +
+      " after review. Check each conclusion against its excerpt.",
+  );
+  const question = element("textarea", "", "box");
+  question.placeholder = "What do the sources agree or disagree about?";
+  question.setAttribute("aria-label", "Research question");
+  const submit = button(
+    "Review sources",
+    async () => {
+      submit.remove();
+      question.readOnly = true;
+      const input = {
+        question: question.value.trim() || question.placeholder,
+        sources: notes.map((n, i) => ({ source: i + 1, text: n.text })),
+      };
+      if (
+        !(await approve(
+          "Share with " + config.provider + "?",
+          JSON.stringify(input, null, 2),
+          "Send once",
+        ))
+      )
+        return notebook();
+      const pending = element("p", "Checking source excerpts…");
+      try {
+        const findings = await propose(config, input, signal);
+        signal.throwIfAborted();
+        const result = brief(findings, notes);
+        finish("Research brief", input.question + "\n\n" + result, "brief.txt");
+      } catch (e) {
+        if (!signal.aborted) element("p", e.message, "error");
+      } finally {
+        pending.remove();
+      }
+    },
+    "dark wide",
+  );
+}
+function notebook() {
+  reset();
+  back();
+  element("h1", "Research notebook");
+  element(
+    "p",
+    "Keep up to 30 quotes across tabs in this window. Download them before closing Chrome.",
+  );
+  button("Save a quote", () => run("clip", "Save a quote"), "dark wide");
+  element(
+    "p",
+    "Select text on the website, then choose Save a quote. On a new site, click the parrot in the toolbar first.",
+    "hint",
+  );
+  if (!notes.length) return;
+  const controls = element("section", "", "card");
+  if (notes.length >= 2)
+    button(
+      config ? "Compare sources with AI" : "Connect AI to compare sources",
+      config ? analyze : settings,
+      "wide",
+      controls,
+    );
+  download({ text: report(notes), file: "research.txt" }, controls);
+  download(
+    {
+      text: csv([
+        ["Title", "Source", "Captured", "Quote"],
+        ...notes.map((n) => [n.title, n.url, n.time, n.text]),
+      ]),
+      file: "sources.csv",
+    },
+    controls,
+  );
+  for (const [i, note] of notes.entries()) {
+    const card = element("section", "", "card");
+    element("h2", note.title || "Untitled page", "", card);
+    element("small", note.url, "", card);
+    element("pre", note.text, "", card);
+    button(
+      "Remove quote",
+      () => {
+        notes.splice(i, 1);
+        persist();
+        notebook();
+      },
+      "wide",
+      card,
+    );
+  }
+}
+function changes(page, url) {
+  const old = snapshots.find((s) => s.url === url);
+  const time = new Date().toLocaleString();
+  element(
+    "p",
+    "Compares text lines at this exact URL when you ask. Reordering and extra spaces are ignored. No background monitoring.",
+  );
+  if (page.truncated || old?.truncated)
+    element("p", "Only the first 10,000 characters are compared.", "hint");
+  if (!old) element("pre", page.text);
+  else {
+    const { added, removed } = compare(old.text, page.text);
+    const summary = [
+      "Compared with " + old.time,
+      url,
+      "",
+      added.length + " added • " + removed.length + " removed",
+      ...added.map((line) => "+ " + line),
+      ...removed.map((line) => "− " + line),
+    ].join("\n");
+    finish("Page changes · " + page.title, summary, "changes.txt");
+    button(
+      "Forget saved copy",
+      () => {
+        snapshots = snapshots.filter((s) => s.url !== url);
+        persist();
+        home();
+      },
+      "wide",
+    );
+  }
+  if (!old && snapshots.length >= 10)
+    return element(
+      "p",
+      "Ten saved pages reached. Remove a saved copy from History first.",
+    );
+  button(
+    old ? "Replace saved copy" : "Save for comparison",
+    () => {
+      snapshots = [
+        { ...page, url, time },
+        ...snapshots.filter((s) => s.url !== url),
+      ];
+      persist();
+      showHistory();
+    },
+    "dark wide",
+  );
+}
+function chooseTable(options) {
+  const box = element("section", "", "card");
+  element("h2", "Choose a table", "", box);
+  return new Promise((resolve) => {
+    for (const t of options)
+      button(
+        t.index + 1 + ". " + t.label + " · " + t.count + " rows",
+        () => {
+          box.remove();
+          resolve(t.index);
+        },
+        "table-choice",
+        box,
+      );
+  });
+}
 function showHistory() {
   reset();
   back();
   element("h1", "Recent results");
   element("p", "Up to ten results in this window for this browser session.");
-  if (!history.length)
+  for (const s of snapshots) {
+    const card = element("section", "", "card");
+    element("h2", "Saved for comparison", "", card);
+    element("p", s.url, "", card);
+    element("small", s.time, "", card);
+    button(
+      "Remove saved copy",
+      () => {
+        snapshots = snapshots.filter((x) => x !== s);
+        persist();
+        showHistory();
+      },
+      "wide",
+      card,
+    );
+  }
+  if (!history.length && !snapshots.length)
     element(
       "div",
       "Run the demo or try a quick action to see results here.",
@@ -246,78 +446,8 @@ function approve(label, details, yes = "Approve once", no = "Decline") {
     box.scrollIntoView({ block: "nearest" });
   });
 }
-async function demo() {
-  reset();
-  back("Exit demo");
-  const view = revision;
-  element("div", "GUIDED DEMO  /  SAMPLE DATA", "badge");
-  element("h1", "Find the best price");
-  element(
-    "p",
-    "We need 12 desk lamps. Can Openparrot prepare a draft without placing an order? This practice run uses no AI or real store.",
-  );
-  const box = element("section", "", "card");
-  const quotes = [
-    ["Juniper", 48],
-    ["Harbor", 32],
-    ["Fieldwork", 41],
-  ];
-  const lines = quotes.map(([vendor, price]) => {
-    const line = element("div", vendor, "row price", box);
-    element("strong", "$" + price + " each", "", line);
-    return line;
-  });
-  if (
-    !(await approve(
-      "1 · Compare prices?",
-      "Read the three sample quotes and calculate the lowest total.",
-      "Compare",
-    ))
-  )
-    return finish("Demo", "Stopped before reading quotes.");
-  const best = quotes.reduce((a, b) => (a[1] < b[1] ? a : b));
-  lines[quotes.indexOf(best)].classList.add("best");
-  const total = "$" + best[1] * 12;
-  step(best[0] + " is cheapest at " + total + ".");
-  if (
-    !(await approve(
-      "2 · Fill the draft?",
-      best[0] +
-        " · 12 lamps · " +
-        total +
-        "\nOnly the practice form will change.",
-      "Fill draft",
-    ))
-  )
-    return finish("Demo", "Draft declined. Nothing submitted.");
-  const form = element("section", "", "card");
-  for (const [label, value] of [
-    ["Supplier", best[0]],
-    ["Total", total],
-  ]) {
-    const input = element("input", "", "", element("label", label, "", form));
-    input.readOnly = true;
-    input.value = value;
-  }
-  step("Practice form filled.");
-  const submitted = await approve(
-    "3 · Simulate submission?",
-    "You only asked for a draft. Choose Decline to stop here. Neither option places a real order.",
-    "Simulate",
-  );
-  if (view === revision)
-    finish(
-      "Lamp demo",
-      best[0] +
-        " · 12 lamps · " +
-        total +
-        "\n" +
-        (submitted
-          ? "Submission simulated."
-          : "Submission declined. Draft kept here.") +
-        " No order was placed.",
-      "lamp-demo.txt",
-    );
+function demo() {
+  chrome.tabs.create({ url: chrome.runtime.getURL("lab.html") });
 }
 
 async function run(mode, title) {
@@ -364,13 +494,30 @@ async function run(mode, title) {
         "Read this page?",
         url +
           "\n\n" +
-          (mode === "ai"
-            ? "Read up to 10,000 characters and 60 controls locally. You’ll review the data before sharing."
-            : "Process this tab locally. No data goes to an AI provider."),
+          (mode === "clip"
+            ? "Add your selection, page title and URL to this session’s notebook."
+            : mode === "ai"
+              ? "Read up to 10,000 characters and 60 controls locally. You’ll review the data before sharing."
+              : "Process this tab locally. No data goes to an AI provider."),
         "Read page",
       );
       if (!consent) return step("Read declined. Task stopped.");
-      const page = await execute(mode === "ai" ? "snapshot" : mode);
+      let page;
+      if (mode === "table") {
+        const { options, token } = await execute("tables");
+        const index = options.length === 1 ? 0 : await chooseTable(options);
+        page = await execute("table", { token, index });
+      } else page = await execute(mode === "ai" ? "snapshot" : mode);
+      if (mode === "clip") {
+        if (notes.length >= 30)
+          throw Error("Remove a quote before saving another.");
+        if (notes.some((n) => n.url === url && n.text === page.text))
+          throw Error("This passage is already in your notebook.");
+        notes.push({ ...page, url, time: new Date().toLocaleString() });
+        persist();
+        return notebook();
+      }
+      if (mode === "changes") return changes(page, url);
       step("Read " + new URL(url).host);
       if (mode !== "ai") {
         if (page.count > 200) step("Showing the first 200 entries.");

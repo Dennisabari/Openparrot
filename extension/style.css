@@ -322,3 +322,14 @@ summary {
 a {
   color: #176454;
 }
+.table-choice {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 4px;
+}
+.card .wide + .wide {
+  margin-top: 8px;
+}

@@ -12,6 +12,72 @@ export function inspect(mode, request, url) {
       .trim()
       .slice(0, 240);
   const text = document.body.innerText.slice(0, 10000);
+  if (mode === "clip") {
+    const selected = window.getSelection()?.toString().trim();
+    if (!selected)
+      return {
+        error:
+          "Highlight a passage on the page first, then try Save a quote again.",
+      };
+    if (selected.length > 5000)
+      return { error: "Select a shorter passage (up to 5,000 characters)." };
+    return { text: selected, title: document.title.slice(0, 300) };
+  }
+  if (mode === "changes")
+    return {
+      text,
+      title: document.title.slice(0, 300),
+      truncated: document.body.innerText.length > 10000,
+    };
+  if (mode === "fields") {
+    const fields = [
+      ...document.querySelectorAll("input,select,textarea"),
+    ].filter(
+      (el) =>
+        visible(el) &&
+        !el.matches(
+          "input[type=hidden],input[type=submit],input[type=button],input[type=reset],input[type=image]",
+        ),
+    );
+    if (!fields.length) return { error: "No visible form fields found." };
+    return {
+      count: fields.length,
+      rows: [
+        ["Field", "Type", "Requirement"],
+        ...fields
+          .slice(0, 200)
+          .map((el, i) => [
+            clean(
+              el.labels?.[0]?.innerText ||
+                el.getAttribute("aria-label") ||
+                el.name ||
+                el.placeholder,
+            ) || "Field " + (i + 1),
+            el.type,
+            el.required || el.getAttribute("aria-required") === "true"
+              ? "Required"
+              : "Not marked required",
+          ]),
+      ],
+    };
+  }
+  if (mode === "tables") {
+    const tables = [...document.querySelectorAll("table")].filter(visible);
+    if (!tables.length)
+      return { error: "No visible HTML table found. Try a different page." };
+    const token = crypto.randomUUID();
+    globalThis.parrotTables = { token, tables };
+    return {
+      token,
+      options: tables.slice(0, 50).map((table, index) => ({
+        index,
+        label:
+          clean(table.caption?.innerText || table.rows[0]?.innerText) ||
+          "Untitled table",
+        count: table.rows.length,
+      })),
+    };
+  }
   if (mode === "notes")
     return { text: document.title + "\n" + url + "\n\n" + text };
   if (mode === "links") {
@@ -29,9 +95,14 @@ export function inspect(mode, request, url) {
     };
   }
   if (mode === "table") {
-    const table = [...document.querySelectorAll("table")].find(visible);
-    if (!table)
-      return { error: "No visible HTML table found. Try a different page." };
+    const stored = globalThis.parrotTables;
+    const table = stored?.tables[request.index];
+    if (
+      !table?.isConnected ||
+      !visible(table) ||
+      stored.token !== request.token
+    )
+      return { error: "The table changed. Please choose it again." };
     return {
       rows: [...table.rows]
         .slice(0, 200)

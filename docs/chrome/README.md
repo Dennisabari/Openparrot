@@ -1,6 +1,6 @@
 # Try Openparrot in Chrome
 
-I built this side panel so you can try computer use without writing code. The first exercise takes place entirely inside Openparrot. You don’t need an API key, a shopping account or a terminal.
+I built this side panel so you can try computer use without writing code. The first exercise takes place in a local sample application. You don’t need an API key, a shopping account or a terminal.
 
 ## Install the preview
 
@@ -15,25 +15,41 @@ Only load code you trust. If your organization blocks developer mode, ask your a
 
 ## Walk through your first task
 
-<img src="home.png" width="310" alt="The Openparrot side panel with a Try the demo button and three quick actions">
+<img src="home.png" width="310" alt="The Openparrot side panel with a Try the demo button and quick actions">
 
-Choose **Try the demo**. You need twelve desk lamps. Click **Compare** to find the best quote, then **Fill draft** to see the supplier and total. The practice exercise is scripted and uses fictional prices.
+Choose **Try the demo**, then **Start investigation**. A new tab opens Folio, a sample support inbox, editor and issue tracker. The scripted controller reproduces an autosave bug, compares two builds and drafts a ticket. You decide whether to create the sample issue.
 
-<img src="approval.png" width="310" alt="The draft shows Harbor at $384 with Decline and Simulate choices">
+![Openparrot reviews a P0 software regression in Folio](ticket.png)
 
-Click **Decline**. The draft is ready and nothing was submitted. Even **Simulate** stays inside the practice exercise. Open the clock icon to review the result. You can download a copy or clear your history.
+[Walk through the investigation](../walkthrough.md). Download the evidence report before closing the demo tab. No real ticket is submitted.
 
 ## Use a real webpage
 
-On the website you want to use, click the parrot in Chrome’s toolbar. Check the domain shown above the task box. These three tools work locally with no model account.
+On the website you want to use, click the parrot in Chrome’s toolbar. Check the domain shown above the task box. These tools work locally with no model account.
 
 - **Page notes** saves the title, URL and first 10,000 characters of page text.
-- **Export a table** turns the first visible HTML table into a CSV. It includes up to 200 rows, 40 columns and 1,000 characters per cell. Open the file in a spreadsheet application.
+- **Export a table** lets you choose from up to 50 visible HTML tables to export as CSV. It includes up to 200 rows, 40 columns and 1,000 characters per cell. Open the file in a spreadsheet application.
 - **Collect links** lists up to 200 visible web links and their destinations. Review links for private information before sharing.
 
 <img src="export.png" width="310" alt="A sample equipment inventory exported with the Download table.csv button">
 
 Select a tool, review the page address, and click **Read page**. Inspect the result before downloading. Chrome protects internal pages and its extension store. Content inside embedded frames, images and some custom grids may be unavailable.
+
+## Research across tabs
+
+Select a passage on the page, open **Research notebook** and choose **Save a quote**. Repeat on another page in the same window. Click the parrot again to grant access to a new site. Save up to 30 selections of 5,000 characters each. Download a text report or a CSV with titles, URLs and capture times.
+
+With two or more passages and an AI provider connected, select **Compare sources with AI**. Ask a question, inspect the passages and decide whether to send them. Openparrot checks each returned excerpt against its numbered source and attaches the original URL locally. An exact excerpt does not guarantee a correct interpretation. Read the context before relying on a claim.
+
+<img src="notebook.png" width="310" alt="Notebook with a quote and source export controls">
+
+## Check a page or prepare a form
+
+**Compare page changes** saves a copy of the first 10,000 characters for up to ten URLs. Return to the exact URL in the same session and run the tool again to see added and removed lines. Changes in spacing and line order are ignored. This is a manual comparison, with no background monitoring.
+
+<img src="changes.png" width="310" alt="Comparison showing one line added and one removed">
+
+**Form checklist** exports the labels, types and required markers of up to 200 visible fields. It does not export field values. A website can enforce additional rules after submission.
 
 ## Ask an AI for help
 
@@ -47,6 +63,6 @@ The assistant can answer, fill plain text fields or click a link or button. It p
 
 The extension requests temporary access through your toolbar click. No permanent permission to read every website is required. Page data can contain private text and URLs. Avoid sensitive pages, payments and passwords. Websites can react to typing before you click submit. Never approve an unexpected action.
 
-Openparrot stores your key and recent results in Chrome session memory, scoped by window. Choose **Forget API key** in settings and **Clear history** in history to remove them. Closing only the panel does not clear the session. Downloaded files remain on your computer. Provider site permissions remain until revoked in Chrome. Data sent to a provider is subject to its policies.
+Openparrot stores your key, notebook, comparison copies and recent results in Chrome session memory, scoped by window. Choose **Forget API key** in settings and **Clear history** in history to remove them. Remove saved copies separately in History and remove quotes in the notebook. Closing only the panel does not clear the session. Downloaded files remain on your computer. Provider site permissions remain until revoked in Chrome. Data sent to a provider is subject to its policies.
 
 [Review the source](../../extension) · [Tell me how it went](https://github.com/Dennisabari/Openparrot/issues/new?template=review.md)

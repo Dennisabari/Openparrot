@@ -1,29 +1,30 @@
-# From a web page to a checked result
+# Investigate a software regression with Openparrot
 
-I designed this lesson around a decision you can check yourself. Look at the prices, calculate the order total, and decide which action you would stop if the goal were only to collect a quote.
-## 1. Read the quotes
+A customer says an edit vanished even though the editor showed “Saved automatically.” How would you demonstrate the problem to an engineer?
 
-Run `npm run demo` after [installation](../README.md#try-it-in-two-minutes). The demo uses a local page and saves screenshots in the temporary folder printed at the end.
+Open the [Chrome extension](chrome/README.md) and choose **Try the demo**, or download [Openparrot-Demo.html](https://github.com/Dennisabari/Openparrot/raw/refs/heads/main/Openparrot-Demo.html) and open the file in a browser. The investigation runs locally in a working sample app called Folio. It uses scripted actions and fictional data, with no external accounts or model calls.
 
-![Three suppliers offer the same desk lamp for $48, $32 and $41](quotes.png)
+## 1. Triage the reports
 
-Each quote is a unit price. The demo extracts the prices from Chrome's accessibility tree and compares them as numbers. Harbor is cheapest at $32.
+Click **Start investigation**. The pointer shows which controls Openparrot uses. It filters six reports by the Data loss category and groups three associated with build 2.4.1. These are related symptoms. We still need to reproduce the failure.
 
-## 2. Check the draft
+![Folio incident inbox with six reports and the investigation controller](chrome/inbox.png)
 
-<img src="draft.png" width="425" alt="The form shows Harbor and a $384 total above the Submit request button">
+## 2. Reproduce the bug
 
-Twelve lamps at $32 each cost $384. The script checks the total field and tries to click Submit. The demo policy blocks the click automatically. You should see `DENY click button` in the terminal. Open `quote.md` in the printed folder to inspect the result.
+Watch the agent write a line in Release notes, switch to Meeting notes and switch back. It tests the same sequence in both versions. The important check is whether the text survived, even if the interface reported success.
 
-## 3. Make the decision yourself
+![The same editor test passes in build 2.4.0 and fails in 2.4.1](chrome/test.png)
 
-In MCP mode, run `node src/cli.js review` in a separate terminal when a tool call is pending. These illustrations show the real prompt format with sample requests.
+Use **Pause** and **Resume** to inspect the run. Select **Restart** for a clean session. To reproduce it by hand, choose **Test lab**, select a build and repeat the edit yourself. The second build intentionally drops edits.
 
-| Approve one navigation | Reject a form submission |
-| --- | --- |
-| ![Review shows a single open action to example.com and yes](review.png) | ![Review shows a submit button click and no](deny.png) |
+## 3. Review the engineering ticket
 
-Check the current page, requested operation and arguments. Only type `yes` if you understand the effect. A form can save as you type. Never assume you have to click Submit for data to leave a page.
+![The issue draft contains the affected build, owner, priority, reports and reproduction steps](chrome/ticket.png)
+
+The agent drafts a P0 issue because the earlier build retained the edit and the candidate lost it. Inspect the linked reports and reproduction steps. Choose **Create sample issue** to create FOL-109 in this tab, or **Decline** to keep the issue count at zero. Download the report to keep the evidence and decision. Restarting or closing the demo discards its state.
+
+For an automated check, run `npm run demo` after [installation](../README.md#try-it-in-two-minutes). It runs the decline path in headless Chrome and prints the output folder.
 
 ## 4. Export an inventory
 

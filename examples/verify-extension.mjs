@@ -40,15 +40,36 @@ try {
   await panel.waitForSelector("#demo");
   await panel.evaluate(() => document.fonts.ready);
   await shot("home");
-  await click("Try the demo");
-  await click("Compare");
-  await click("Fill draft");
-  await shot("approval");
-  await click("Decline");
-  await panel.getByText(/Submission declined/).waitFor();
-  await panel.click("#history");
-  await panel.getByText("Lamp demo").waitFor();
-  await click("Home");
+  const [lab] = await Promise.all([
+    ctx.waitForEvent("page"),
+    click("Try the demo"),
+  ]);
+  await lab.setViewportSize({ width: 1260, height: 880 });
+  await lab.waitForSelector(".record");
+  await lab.screenshot({ path: join(temp, "inbox.png") });
+  for (const approve of [false, true]) {
+    await lab.click("#start");
+    await lab.click("#pause");
+    await lab.click("#pause");
+    await lab.waitForSelector(".fail");
+    await lab.screenshot({ path: join(temp, "test.png") });
+    await lab.getByText("Create sample issue", { exact: true }).waitFor();
+    await lab.screenshot({ path: join(temp, "ticket.png") });
+    await lab
+      .getByText(approve ? "Create sample issue" : "Decline", { exact: true })
+      .click();
+    assert.equal(await lab.innerText("#count"), approve ? "1" : "0");
+    const [log] = await Promise.all([
+      lab.waitForEvent("download"),
+      lab.getByText("Download report").click(),
+    ]);
+    assert.match(
+      await readFile(await log.path(), "utf8"),
+      approve ? /FOL-109 created/ : /Draft declined/,
+    );
+    if (!approve) await lab.reload();
+  }
+  await lab.close();
   await panel.click("#settings");
   await panel.locator("select").selectOption("Gemini");
   await click("Home");
@@ -66,6 +87,53 @@ try {
   await panel.getByText(/Desk lamp/).waitFor();
   await shot("export");
   console.log("Demo, denial, history, settings and CSV passed");
+  const readTool = async (name) => {
+    await panel.getByText(name).click();
+    await click("Read page");
+  };
+  await click("New task");
+  await site.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      "<table><caption>Shipping</caption><tr><td>Standard</td><td>$7</td></tr></table>",
+    );
+    document.querySelector("#team").required = true;
+  });
+  await readTool("Export a table");
+  await panel.getByText(/2\. Shipping/).click();
+  await panel.getByText(/Standard/).waitFor();
+  await click("New task");
+  await readTool("Form checklist");
+  await panel.getByText(/"Team","text","Required"/).waitFor();
+  await click("New task");
+  await readTool("Compare page changes");
+  await click("Save for comparison");
+  await click("Home");
+  await site.evaluate(
+    () => (document.querySelector("caption").textContent = "Express delivery"),
+  );
+  await readTool("Compare page changes");
+  await panel.getByText(/1 added • 1 removed/).waitFor();
+  await shot("changes");
+  await click("New task");
+  await site.evaluate(() =>
+    window.getSelection().selectAllChildren(document.querySelector("h1")),
+  );
+  await panel.getByText("Research notebook").click();
+  await click("Save a quote");
+  await click("Read page");
+  await panel.getByText("Download sources.csv").waitFor();
+  await shot("notebook");
+  const [download] = await Promise.all([
+    panel.waitForEvent("download"),
+    click("Download sources.csv"),
+  ]);
+  assert.match(await readFile(await download.path(), "utf8"), /Equipment desk/);
+  await click("Remove quote");
+  await click("Home");
+  console.log(
+    "Table selection, field checklist, page comparison and quote download passed",
+  );
   await panel.evaluate(async () => {
     const id = (await chrome.windows.getCurrent()).id;
     await chrome.storage.session.set({
@@ -76,7 +144,23 @@ try {
   });
   await panel.route("https://api.openai.com/**", async (route) => {
     const body = route.request().postDataJSON();
-    const { page } = JSON.parse(body.messages[1].content);
+    const { page, sources } = JSON.parse(body.messages[1].content);
+    if (sources)
+      return route.fulfill({
+        json: {
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  findings: [
+                    { claim: "Test", quote: sources[0].text, source: 1 },
+                  ],
+                }),
+              },
+            },
+          ],
+        },
+      });
     const id = page.targets.find((item) => item.label === "Team").id;
     await route.fulfill({
       json: {
@@ -91,6 +175,20 @@ try {
     });
   });
   await panel.reload();
+  await panel.getByText("Research notebook").click();
+  for (const selector of ["h1", "caption"]) {
+    await site.evaluate(
+      (s) => window.getSelection().selectAllChildren(document.querySelector(s)),
+      selector,
+    );
+    await click("Save a quote");
+    await click("Read page");
+  }
+  await click("Compare sources with AI");
+  await click("Review sources");
+  await click("Send once");
+  await panel.getByText("Download brief.txt").waitFor();
+  await click("New task");
   async function prepare() {
     await panel.fill("textarea", "Enter Studio in the team field");
     await panel.click(".send");

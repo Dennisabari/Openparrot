@@ -18,7 +18,7 @@ Follow a click from the model in [agent.js](src/agent.js), a tool call in [mcp.j
 
 Use Node 24. Run `npm ci`, `npm test`, then `npm run demo` with Chrome installed. Format changes with `npx prettier --write src test`. Tests use temporary directories, an in-memory planner fixture and a real stdio MCP client. They need no credentials.
 
-Start in src/cli.js. Both agent.js and mcp.js call the gate in session.js. It validates the action, checks disabled operations, serializes approval and dispatches to actions.js. Native inputs live in desktop.js. The deterministic browser fixture is isolated in demo.js.
+Start in src/cli.js. Both agent.js and mcp.js call the gate in session.js. It validates the action, checks disabled operations, serializes approval and dispatches to actions.js. Native inputs live in desktop.js. The Folio sample application lives in extension/folio.js. Its controller is extension/lab.js. Regenerate Openparrot-Demo.html using standalone() in src/demo.js after changing these files.
 
 When adding an operation, update the Zod union, implement the adapter and document all side effects. Add a denial test and a success test. Keep protocol stdout clean. In pull requests include reproduction steps and the platforms you verified. Use synthetic data in examples.
 
@@ -49,4 +49,4 @@ Want to invite me to an AI training project, discuss an engineering role or book
 
 Run `node node_modules/playwright-core/cli.js install chromium --no-shell` and `node examples/verify-extension.mjs` after installing dependencies. The test uses a temporary profile, grants the test copy access to a loopback fixture and mocks an AI response. It loads the panel document directly. Verify the actual toolbar gesture separately by following the [setup guide](docs/chrome/README.md).
 
-After editing extension files, recreate the ZIP from inside the extension folder with `zip -r ../Openparrot-Chrome.zip manifest.json *.js panel.html style.css icons -x '*.DS_Store'`. Check that manifest.json sits at the archive root and that the ZIP contains no test permissions or credentials.
+After editing extension files, recreate the ZIP from inside the extension folder with `zip -r ../Openparrot-Chrome.zip manifest.json *.js *.html *.css icons -x '*.DS_Store'`. Check that manifest.json sits at the archive root and that the ZIP contains no test permissions or credentials.

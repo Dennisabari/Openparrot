@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Openparrot · Release investigation</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="lab.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/128.png" alt="" />Openparrot <span> / </span>
+      <b>Release investigation</b><small>LOCAL DEMO</small
+      ><button id="restart">Restart</button>
+    </header>
+    <div class="layout">
+      <main>
+        <nav>
+          <strong>◩ &nbsp; Folio</strong>
+          <button data-view="reports">
+            <img src="icons/inbox.svg" alt="" />Reports
+          </button>
+          <button data-view="lab">
+            <img src="icons/git-branch.svg" alt="" />Test lab
+          </button>
+          <button data-view="issues">
+            <img src="icons/bug.svg" alt="" />Issues <i id="count">0</i>
+          </button>
+        </nav>
+        <article id="reports">
+          <div class="kicker">CUSTOMER SUPPORT</div>
+          <h1>Incident inbox</h1>
+          <p>Group reports by symptom and inspect the affected build.</p>
+          <div class="metrics">
+            <section>Open reports<strong id="total"></strong></section>
+            <section>Matched<strong id="matched"></strong></section>
+            <section>Builds<strong>2</strong></section>
+          </div>
+          <label class="filter"
+            ><img src="icons/search.svg" alt="" /><input
+              id="query"
+              placeholder="Filter reports by issue, build or ID"
+          /></label>
+          <div id="records"></div>
+        </article>
+        <article id="lab" hidden>
+          <div class="kicker">QUALITY ASSURANCE</div>
+          <h1>Reproduce the failure</h1>
+          <p>
+            Write a note, switch documents and check whether the edit survives.
+          </p>
+          <label
+            >Editor build<select id="build">
+              <option>2.4.0</option>
+              <option>2.4.1</option>
+            </select></label
+          >
+          <div class="editor">
+            <div class="tabs">
+              <button id="one">Release notes</button
+              ><button id="two">Meeting notes</button>
+            </div>
+            <textarea
+              aria-label="Document editor"
+              id="doc"
+              placeholder="Write your first line…"
+            ></textarea>
+            <div id="autosave"></div>
+          </div>
+          <h3>Test results</h3>
+          <div id="tests">No tests run yet.</div>
+        </article>
+        <article id="issues" hidden>
+          <div class="kicker">ENGINEERING</div>
+          <h1 id="issueTitle">New issue</h1>
+          <form id="ticket">
+            <label>Title<input id="subject" required /></label>
+            <div class="pair">
+              <label
+                >Priority<select id="priority">
+                  <option>P2 · Normal</option>
+                  <option>P1 · High</option>
+                  <option>P0 · Release blocker</option>
+                </select></label
+              >
+              <label
+                >Assign to<select id="owner">
+                  <option>Unassigned</option>
+                  <option>Editor team</option>
+                  <option>Platform team</option>
+                </select></label
+              >
+            </div>
+            <label>Linked reports<input id="related" readonly /></label>
+            <label
+              >Reproduction steps and evidence<textarea
+                id="body"
+                required
+              ></textarea>
+            </label>
+            <div id="state">
+              Draft only · No external issue tracker is connected.
+            </div>
+          </form>
+        </article>
+      </main>
+      <aside>
+        <div class="brand">
+          <img src="icons/parrot.svg" alt="" /><strong>Openparrot</strong
+          ><em id="status">Ready</em>
+        </div>
+        <h2>Investigate missing edits</h2>
+        <p>
+          Review customer reports, test two versions of Folio and prepare an
+          engineering ticket.
+        </p>
+        <div class="progress"><div id="bar"></div></div>
+        <ol id="log" aria-live="polite"></ol>
+        <div id="decision">
+          <p>
+            Watch a scripted agent operate a working sample app. All data is
+            fictional. No AI key or account needed.
+          </p>
+          <button id="start" class="primary">Start investigation →</button>
+        </div>
+        <button id="pause" hidden>Pause</button>
+      </aside>
+    </div>
+    <div id="cursor" hidden>
+      <svg width="24" height="27" viewBox="0 0 24 27">
+        <path
+          d="M2 2L22 15 12 17 7 25Z"
+          fill="#14755d"
+          stroke="white"
+          stroke-width="2"
+        /></svg
+      ><span>Openparrot</span>
+    </div>
+    <script type="module" src="lab.js"></script>
+  </body>
+</html>
