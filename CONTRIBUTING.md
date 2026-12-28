@@ -50,3 +50,13 @@ Want to invite me to an AI training project, discuss an engineering role or book
 Run `node node_modules/playwright-core/cli.js install chromium --no-shell` and `node examples/verify-extension.mjs` after installing dependencies. The test uses a temporary profile, grants the test copy access to a loopback fixture and mocks an AI response. It loads the panel document directly. Verify the actual toolbar gesture separately by following the [setup guide](docs/chrome/README.md).
 
 After editing extension files, recreate the ZIP from inside the extension folder with `zip -r ../Openparrot-Chrome.zip manifest.json *.js *.html *.css icons -x '*.DS_Store'`. Check that manifest.json sits at the archive root and that the ZIP contains no test permissions or credentials.
+
+## Keep the live demo and screenshots current
+
+The GitHub Pages homepage embeds `extension/lab.html` directly. Test **Run the demo**, **Restart**, both decisions and the report download whenever you change the sample app. Keep the standalone HTML in sync by running the following command from the repository root.
+
+```sh
+node --input-type=module -e 'import {standalone} from "./src/demo.js"; import {writeFile} from "node:fs/promises"; await writeFile("Openparrot-Demo.html",await standalone())'
+```
+
+Run `node docs/chrome/capture.mjs` with the test browser installed to capture the side panel on synthetic Folio QA pages. The script prints a temporary directory. Inspect its PNGs before copying them to `docs/chrome/`. The research brief uses a simulated response. For the inbox, test and ticket screens, use the matching images from `examples/verify-extension.mjs`.

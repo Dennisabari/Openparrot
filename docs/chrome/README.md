@@ -1,6 +1,6 @@
 # Try Openparrot in Chrome
 
-I built this side panel so you can try computer use without writing code. The first exercise takes place in a local sample application. You don’t need an API key, a shopping account or a terminal.
+I built this side panel so you can try computer use without writing code. [Run the Folio investigation online](https://dennisabari.github.io/Openparrot/) before installing anything. To work on your own tabs, install the extension using the steps below.
 
 ## Install the preview
 
@@ -17,7 +17,7 @@ Only load code you trust. If your organization blocks developer mode, ask your a
 
 <img src="home.png" width="310" alt="The Openparrot side panel with a Try the demo button and quick actions">
 
-Choose **Try the demo**, then **Start investigation**. A new tab opens Folio, a sample support inbox, editor and issue tracker. The scripted controller reproduces an autosave bug, compares two builds and drafts a ticket. You decide whether to create the sample issue.
+Choose **Try the demo**. A new tab opens Folio, a sample support inbox, editor and issue tracker. Click **Start investigation**. The scripted controller reproduces an autosave bug, compares two builds and drafts a ticket. You decide whether to create the sample issue.
 
 ![Openparrot reviews a P0 software regression in Folio](ticket.png)
 
@@ -25,13 +25,15 @@ Choose **Try the demo**, then **Start investigation**. A new tab opens Folio, a 
 
 ## Use a real webpage
 
-On the website you want to use, click the parrot in Chrome’s toolbar. Check the domain shown above the task box. These tools work locally with no model account.
+On the website you want to use, click the parrot in Chrome’s toolbar. Check the domain shown above the task box. These tools work locally with no model account. The screenshots below use fictional Folio QA pages at folio.test to illustrate the controls. Use a webpage you already have open.
 
 - **Page notes** saves the title, URL and first 10,000 characters of page text.
 - **Export a table** lets you choose from up to 50 visible HTML tables to export as CSV. It includes up to 200 rows, 40 columns and 1,000 characters per cell. Open the file in a spreadsheet application.
 - **Collect links** lists up to 200 visible web links and their destinations. Review links for private information before sharing.
 
-<img src="export.png" width="310" alt="A sample equipment inventory exported with the Download table.csv button">
+| Choose a table | Review its rows before downloading |
+| --- | --- |
+| ![Choose Release checks or Customer reports](picker.png) | ![Download a CSV with release decisions for two builds](export.png) |
 
 Select a tool, review the page address, and click **Read page**. Inspect the result before downloading. Chrome protects internal pages and its extension store. Content inside embedded frames, images and some custom grids may be unavailable.
 
@@ -41,21 +43,27 @@ Select a passage on the page, open **Research notebook** and choose **Save a quo
 
 With two or more passages and an AI provider connected, select **Compare sources with AI**. Ask a question, inspect the passages and decide whether to send them. Openparrot checks each returned excerpt against its numbered source and attaches the original URL locally. An exact excerpt does not guarantee a correct interpretation. Read the context before relying on a claim.
 
-<img src="notebook.png" width="310" alt="Notebook with a quote and source export controls">
+| Saved passages | Research brief |
+| --- | --- |
+| ![Passages selected from two separate builds](notebook.png) | ![Example comparison with excerpts from the notebook](brief.png) |
+
+The brief shown here uses a simulated provider response. When you use your own provider, inspect the excerpts and URLs in the downloaded report.
 
 ## Check a page or prepare a form
 
 **Compare page changes** saves a copy of the first 10,000 characters for up to ten URLs. Return to the exact URL in the same session and run the tool again to see added and removed lines. Changes in spacing and line order are ignored. This is a manual comparison, with no background monitoring.
 
-<img src="changes.png" width="310" alt="Comparison showing one line added and one removed">
-
 **Form checklist** exports the labels, types and required markers of up to 200 visible fields. It does not export field values. A website can enforce additional rules after submission.
+
+| Compare a saved page | Check form requirements |
+| --- | --- |
+| ![One release status line replaced](changes.png) | ![Issue title, priority and reproduction steps listed in a CSV](fields.png) |
 
 ## Ask an AI for help
 
 Click **Connect AI**. Choose OpenAI, Anthropic, Gemini or DeepSeek. Enter a supported model ID and your own API key. Approve access to the selected provider. A chat subscription may not include API access. Provider charges can apply.
 
-Try “Summarize this article in three bullet points” or “Fill the team name with Studio and stop.” The extension asks before reading, before sending data to your provider and before each proposed click or edit. Inspect the text, target and destination. If you decline, the pending operation stops. Earlier steps remain in effect.
+Try “Summarize this article in three bullet points” or “Fill the issue title with ‘Missing edits after switching notes’ and stop.” The extension asks before reading, before sending data to your provider and before each proposed click or edit. Inspect the text, target and destination. If you decline, the pending operation stops. Earlier steps remain in effect.
 
 The assistant can answer, fill plain text fields or click a link or button. It pauses after each edit and ends after a click. Check the website for the actual outcome. It cannot operate other desktop applications. For cross-application workflows see the [full project](../../README.md).
 

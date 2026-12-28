@@ -1,50 +1,47 @@
 # Openparrot
 
-**An open-source computer-use agent with a Chrome extension for Windows, macOS and Linux.**
+**An open-source computer-use agent with a Chrome side panel, a command-line interface and an MCP server.**
 
-[**Download Openparrot for Chrome (ZIP)**](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Installation guide](docs/chrome/README.md) · [See the extension in action](#try-it-in-chrome-without-a-terminal)
+[**Run the interactive demo →**](https://dennisabari.github.io/Openparrot/) · [Download Chrome 0.2.0](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Installation guide](docs/chrome/README.md) · [Developer guide](docs/integration.md)
 
-**Chrome extension 0.2 · [Try the standalone software demo](https://github.com/Dennisabari/Openparrot/raw/refs/heads/main/Openparrot-Demo.html)**
+I’m [Dennis Abari](https://www.linkedin.com/in/abaridennisjohn), a Software Engineer and Generalist AI Trainer. I built Openparrot to explore a question you can test yourself. **How can an agent do useful work while you stay in control of what happens next?**
 
-Download the HTML file and open it in a browser, or choose **Try the demo** in the extension. Watch Openparrot work through a software incident in Folio, a sample application. No terminal, login or API key required.
+## Investigate a release blocker in your browser
 
-I’m [Dennis Abari](https://www.linkedin.com/in/abaridennisjohn), a Software Engineer and Generalist AI Trainer. I built Openparrot to explore a question you can test on your own computer. **How do we give a model the ability to act while keeping a person in control of what happens next?**
+Six reports arrive before a release. Three people say their edits disappeared. [Open the live demo](https://dennisabari.github.io/Openparrot/) and choose **Run the demo**. No installation, sign-in or API key required.
 
-Six customer reports arrive before a release. Three describe disappearing edits. Can we reproduce the problem before filing an urgent ticket?
+[![Openparrot compares two editor builds and asks whether to create a P0 issue in Folio](docs/chrome/ticket.png)](https://dennisabari.github.io/Openparrot/)
 
-![Openparrot drafts a release blocker with evidence from two editor builds](docs/chrome/ticket.png)
+Watch Openparrot filter the reports, write a line in each editor build and switch documents. Build 2.4.1 says the edit was saved, but the text disappears. Review the reproduction steps, then **Create sample issue** or **Decline**. Download the report to keep the evidence and your decision.
 
-Openparrot filters the inbox, edits a document in two builds, switches documents and checks the saved text. One build silently loses the edit. Review the evidence and decide whether to create a sample issue. Download the report to see exactly what happened. The demo uses scripted browser actions and a deliberately faulty editor. [Follow the investigation](docs/walkthrough.md).
-
-[Run the demo](#try-it-in-two-minutes) · [Follow the pictures](docs/walkthrough.md) · [Integrate with your app](docs/integration.md) · [Contribute](CONTRIBUTING.md) · [Contact me](#talk-to-me)
+Folio is a working sample app with a deliberately faulty editor. The demonstration uses scripted actions and fictional reports. It never connects to your issue tracker. [Follow the walkthrough](docs/walkthrough.md) or [download the standalone HTML demo](https://github.com/Dennisabari/Openparrot/raw/refs/heads/main/Openparrot-Demo.html).
 
 ## Try it in Chrome without a terminal
 
-I built the Chrome extension for anyone who wants to try Openparrot on a familiar webpage. It runs beside your chosen tab. You can watch each step, decline a request and open the clock icon to review recent results.
+The [Chrome extension](extension) works beside the tab you choose on Windows, macOS and Linux. The six quick actions run locally without an AI key.
 
-| What you want to do | How to start |
+| What you want to do | Choose |
 | --- | --- |
-| Save an article or gather links | Choose **Page notes** or **Collect links**. Both work locally. |
-| Open website data in Excel or Google Sheets | Choose **Export a table**, pick the table you need, check the preview and download the CSV. |
-| Compare research across tabs | Save selected passages in **Research notebook**. Export the sources or request an AI brief with excerpts. |
-| Check a page for changes | Save a copy with **Compare page changes** and run it again at the same URL. |
-| Prepare for an application | Run **Form checklist** to identify required fields before entering information. |
-| Ask questions or fill a field | Choose **Connect AI** and enter your provider key. Review what will be shared before sending it. |
+| Save passages from multiple tabs and export their sources | **Research notebook** |
+| Keep a page’s text, title and URL | **Page notes** |
+| Pick a table and download a spreadsheet-ready CSV | **Export a table** |
+| Review added and removed lines at the same URL | **Compare page changes** |
+| Identify fields marked as required before you enter data | **Form checklist** |
+| Export link labels and destinations | **Collect links** |
 
-**Installation preview** · [Download ZIP](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Illustrated setup guide](docs/chrome/README.md) · [Source code](extension)
+| Save evidence | Spot changes | Export results |
+| --- | --- | --- |
+| ![Two saved passages from Folio release tests](docs/chrome/notebook.png) | ![A saved page compared with the current version](docs/chrome/changes.png) | ![Test results for two builds ready to export](docs/chrome/export.png) |
 
-This preview is distributed through GitHub and isn’t listed in the Chrome Web Store. Extract the ZIP, open `chrome://extensions`, enable **Developer mode** and select **Load unpacked**. Choose the folder containing `manifest.json`. Click Openparrot in Chrome’s toolbar and choose **Try the demo**. This preview is installed manually on Windows, macOS and Linux.
+**Optional AI tasks.** Connect OpenAI, Anthropic, Gemini or DeepSeek to ask questions, prepare a form or [compare saved sources](docs/chrome/README.md#research-across-tabs). Review the data before sharing it and approve each proposed click or edit. The notebook checks that each excerpt appears in its source. You still need to verify the interpretation.
 
-<img src="docs/chrome/home.png" width="30%" alt="Start a guided demonstration"> <img src="docs/chrome/changes.png" width="30%" alt="Review added and removed text"> <img src="docs/chrome/export.png" width="30%" alt="Review and download table data">
-
-The extension works inside Chrome. For native desktop actions on Windows, macOS or Linux X11, use the [full agent](#run-an-agent-directly). [Tell me how the extension worked for you](https://github.com/Dennisabari/Openparrot/issues/new?template=review.md).
-
+**Install the preview.** [Download the ZIP](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip), extract it and open `chrome://extensions`. Enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin the parrot and click it on a webpage. The preview is distributed through GitHub. [Read the illustrated guide](docs/chrome/README.md) or [share feedback](https://github.com/Dennisabari/Openparrot/issues/new?template=review.md).
 
 ## How the agent works
 
-A model can propose a small action such as `{"op":"read"}`. Openparrot checks that the request has the right shape, checks your disabled operations, and asks for approval. After approval, the browser, file or desktop adapter carries out that action. The result gives the model evidence for its next decision.
+The Chrome extension reviews browser actions in the side panel. For file management or native desktop control, use the CLI or connect an MCP assistant. These tools check each proposed action against the allowed input format and your disabled operations, then request approval in a terminal.
 
-You can study this process at four levels.
+Choose how you want to run the full agent.
 
 | If you want to… | Start with… | Who chooses the next action? |
 | --- | --- | --- |
@@ -54,6 +51,8 @@ You can study this process at four levels.
 | Experiment with models | [The agent CLI](#run-an-agent-directly) | The model you select |
 
 ## Try it in two minutes
+
+This is the automated CLI version of the [interactive investigation](https://dennisabari.github.io/Openparrot/).
 
 Install [Node.js](https://nodejs.org/) 24 with npm and [Google Chrome](https://www.google.com/chrome/). In a terminal, run
 
@@ -77,16 +76,14 @@ The automated demo runs the Folio investigation in headless Chrome, checks both 
 | Investigate a regression | [Visual walkthrough](docs/walkthrough.md) | Reproduction evidence and a release-blocking ticket draft |
 | Update a document | [File tutorial](docs/guide.md) | A revised text file and original backup |
 
-![Equipment desk showing the source table and a draft for Studio to collect a desk lamp](docs/equipment.png)
-
-Try these two equipment examples without a model. Start `node examples/fixture.mjs` in one terminal. In a second terminal in the repo, run
+Try the inventory export and draft form examples without a model. Start `node examples/fixture.mjs` in one terminal. In a second terminal in the repo, run
 
 ```sh
 node src/cli.js workflow examples/inventory.json
 node src/cli.js workflow examples/draft.json
 ```
 
-To inspect a workflow without executing it, use `node src/cli.js preview examples/draft.json`. When running the workflow, review each action and type `yes` to continue. Open `.openparrot/workspace/` to find the exports. Stop the sample server with Ctrl+C. [Follow the illustrated guide](docs/walkthrough.md) to adapt the examples.
+To inspect a workflow without executing it, use `node src/cli.js preview examples/draft.json`. When running the workflow, review each action and type `yes` to continue. Open `.openparrot/workspace/` to find the exports. Stop the sample server with Ctrl+C. [Follow the workflow guide](docs/guide.md#export-an-inventory) to adapt the examples.
 
 ## Connect an MCP assistant
 
@@ -154,7 +151,7 @@ Replace the IDs with values from history. Resume gives the planner the last 12 e
 
 **Use a disposable account and a private workspace.** Approved reads can send page contents, files or the main screen to the model or MCP client. Run history is plaintext. Desktop input can operate any focused app, including a terminal. Review the [security boundaries](SECURITY.md) before enabling it.
 
-This is an early release. Browser control targets one Chrome tab per session. See [desktop setup](docs/guide.md#desktop-setup) for Windows, macOS and Linux X11. Wayland users can still automate Chrome and files. There is no built-in search index. Research uses the browser to visit sources and interact with search pages.
+This is an early release. Each CLI or MCP session controls one Chrome tab. See [desktop setup](docs/guide.md#desktop-setup) for Windows, macOS and Linux X11. Wayland users can still automate Chrome and files. There is no built-in search index. Research uses the browser to visit sources and interact with search pages.
 
 See the [operator guide](docs/guide.md) for actions, desktop permissions and troubleshooting. See [contributing](CONTRIBUTING.md) for the code map and tests. Released under the [MIT license](LICENSE).
 

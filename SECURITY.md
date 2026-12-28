@@ -9,3 +9,7 @@ Openparrot is a local tool for a trusted operator. Run it in a disposable enviro
 - Approval is single-use. Cancellation by a client may leave an in-flight request active until expiry. Never approve a stale request. Closing a browser or stopping the process cannot undo completed actions.
 
 Report vulnerabilities privately to the maintainer through GitHub private vulnerability reporting when available. Keep credentials, screenshots and real run logs out of public issues.
+
+## Website and Chrome extension
+
+The project website runs scripted actions inside Folio using fictional data. It never needs your provider key. The Chrome extension asks for temporary tab access through a toolbar click. Optional AI requests send the reviewed content directly to the selected provider. Saved quotes, page copies, results and provider keys use browser session storage. Review the [Chrome privacy controls](docs/chrome/README.md#privacy-and-control) and avoid sensitive pages. Treat exported spreadsheet content as untrusted.
