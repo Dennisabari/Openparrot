@@ -1,0 +1,128 @@
+import { desktop } from "./desktop.js";
+import { z } from "zod";
+import { chromium } from "playwright-core";
+import {
+  lstat,
+  readFile,
+  readdir,
+  writeFile,
+  link,
+  unlink,
+  mkdir,
+} from "node:fs/promises";
+import { join } from "node:path";
+
+const text = z.string().min(1).max(12000);
+const name = z.string().regex(/^[\p{L}\p{N}_-][\p{L}\p{N} ._-]{0,119}$/u);
+const action = (op, fields = {}) =>
+  z.strictObject({ op: z.literal(op), ...fields });
+const coordinate = z.number().int().nonnegative();
+
+export const Action = z.discriminatedUnion("op", [
+  action("open", { url: z.url({ protocol: /^https?$/ }) }),
+  action("read"),
+  action("click", { selector: text }),
+  action("fill", { selector: text, value: text }),
+  action("list"),
+  action("load", { name }),
+  action("create", { name, content: text }),
+  action("edit", { name, find: text, replacement: text }),
+  action("move", { name, to: name }),
+  action("screen"),
+  action("point", { x: coordinate, y: coordinate }),
+  action("type", { value: text }),
+  action("key", {
+    key: z.enum(["Enter", "Tab", "Escape", "Backspace", "Down", "Up"]),
+  }),
+]);
+
+export async function launch(headless = false) {
+  const executablePath = process.env.PARROT_CHROME;
+  const browser = await chromium.launch({
+    headless,
+    chromiumSandbox: true,
+    ...(executablePath ? { executablePath } : { channel: "chrome" }),
+  });
+  const page = await browser.newPage({
+    acceptDownloads: false,
+    permissions: [],
+  });
+  page.setDefaultTimeout(8000);
+  return { browser, page };
+}
+
+// File names are single path components. Never follow an existing symlink or
+// overwrite a destination. A failed unlink can leave both names intact.
+async function files(root, a) {
+  await mkdir(root, { recursive: true });
+  if (!(await lstat(root)).isDirectory())
+    throw Error("Expected a workspace directory");
+  if (a.op === "list") return (await readdir(root)).slice(0, 200);
+  const file = join(root, a.name);
+  if (a.op === "create") {
+    await writeFile(file, a.content, { flag: "wx", mode: 0o600 });
+    return a.name;
+  }
+  const stat = await lstat(file);
+  if (!stat.isFile() || stat.nlink !== 1)
+    throw Error("Expected a regular, unlinked file");
+  if (["load", "edit"].includes(a.op)) {
+    if (stat.size > 64000) throw Error("File exceeds 64 KB");
+    const content = new TextDecoder("utf-8", { fatal: true }).decode(
+      await readFile(file),
+    );
+    if (a.op === "load") return content;
+    if (
+      content.indexOf(a.find) < 0 ||
+      content.indexOf(a.find) !== content.lastIndexOf(a.find)
+    )
+      throw Error("Expected exactly one matching passage");
+    const backup = join(root, a.name + ".bak");
+    await writeFile(backup, content, { flag: "wx", mode: 0o600 });
+    await writeFile(
+      file,
+      content.replace(a.find, () => a.replacement),
+    );
+    return { edited: a.name, backup: a.name + ".bak" };
+  }
+  await link(file, join(root, a.to));
+  await unlink(file);
+  return a.to;
+}
+
+export class Computer {
+  constructor(root, session) {
+    this.root = root;
+    this.session = session;
+  }
+  async close() {
+    await this.session?.browser.close();
+  }
+
+  async execute(a) {
+    if (["list", "load", "edit", "create", "move"].includes(a.op))
+      return files(this.root, a);
+    if (["screen", "point", "type", "key"].includes(a.op)) return desktop(a);
+    this.session ??= await launch(process.env.PARROT_HEADLESS === "1");
+    const { page } = this.session;
+    switch (a.op) {
+      case "open":
+        await page.goto(a.url, { waitUntil: "domcontentloaded" });
+        break;
+      case "click":
+        await page.locator(a.selector).click();
+        break;
+      case "fill":
+        await page.locator(a.selector).fill(a.value);
+        break;
+      case "read":
+        return {
+          url: page.url(),
+          tree: (await page.locator("body").ariaSnapshot()).slice(0, 12000),
+        };
+      default:
+        throw Error("Unknown action");
+    }
+    return page.url();
+  }
+}
