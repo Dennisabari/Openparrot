@@ -1,0 +1,6 @@
+[
+  { "op": "open", "url": "http://127.0.0.1:8181/" },
+  { "op": "table", "selector": "#inventory" },
+  { "op": "save", "name": "inventory.csv", "format": "csv" },
+  { "op": "load", "name": "inventory.csv" }
+]

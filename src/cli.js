@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { workflow } from "./workflow.js";
+import { readFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { mkdirSync } from "node:fs";
 import { Computer } from "./actions.js";
@@ -27,6 +29,8 @@ async function main() {
     command === "mcp" ? (details) => request(db, details) : confirm;
   const act = gate(computer, approve, process.env.PARROT_DENY?.split(","));
   switch (command) {
+    case "workflow":
+      return workflow(JSON.parse(await readFile(arg, "utf8")), act);
     case "mcp":
       return serve(act, computer);
     case "review":
@@ -63,7 +67,7 @@ async function main() {
       return console.log(describe(await act(JSON.parse(arg))));
     default:
       console.log(
-        'openparrot demo | run "goal" [example-id] | history | show ID | resume ID | do JSON | mcp | review',
+        'openparrot demo | workflow FILE | run "goal" [example-id] | history | show ID | resume ID | do JSON | mcp | review',
       );
   }
 }

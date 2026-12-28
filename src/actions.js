@@ -21,6 +21,11 @@ const coordinate = z.number().int().nonnegative();
 export const Action = z.discriminatedUnion("op", [
   action("open", { url: z.url({ protocol: /^https?$/ }) }),
   action("read"),
+  action("links"),
+  action("table", { selector: text }),
+  action("expect", { selector: text, contains: text }),
+  action("select", { selector: text, value: text }),
+  action("check", { selector: text, checked: z.boolean() }),
   action("click", { selector: text }),
   action("fill", { selector: text, value: text }),
   action("list"),
@@ -114,6 +119,45 @@ export class Computer {
         break;
       case "fill":
         await page.locator(a.selector).fill(a.value);
+        break;
+      case "links":
+        return {
+          url: page.url(),
+          rows: await page.locator("a[href]").evaluateAll((anchors) =>
+            anchors
+              .filter((a) => /^https?:$/.test(a.protocol))
+              .slice(0, 100)
+              .map((a) => [
+                a.innerText?.trim().slice(0, 200) ?? "",
+                a.href.slice(0, 2048),
+              ]),
+          ),
+        };
+      case "table":
+        return {
+          url: page.url(),
+          rows: await page.locator(a.selector).evaluate((table) => {
+            if (!(table instanceof HTMLTableElement))
+              throw Error("Select one HTML table");
+            if (table.rows.length > 200) throw Error("Table exceeds 200 rows");
+            const rows = Array.from(table.rows, (row) =>
+              Array.from(row.cells, (c) => c.innerText.trim()),
+            );
+            if (JSON.stringify(rows).length > 64000)
+              throw Error("Table exceeds 64000 characters");
+            return rows;
+          }),
+        };
+      case "expect":
+        await page.locator(a.selector).waitFor({ state: "visible" });
+        if (!(await page.locator(a.selector).innerText()).includes(a.contains))
+          throw Error("Expected text missing");
+        return "Verified";
+      case "select":
+        await page.locator(a.selector).selectOption({ value: a.value });
+        break;
+      case "check":
+        await page.locator(a.selector).setChecked(a.checked);
         break;
       case "read":
         return {

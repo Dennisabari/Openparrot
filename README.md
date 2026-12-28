@@ -1,10 +1,29 @@
 # Openparrot
 
-Give an AI assistant a browser, a file workspace and a pair of hands on macOS. Review each action in your terminal before it happens.
+**An open-source computer-use agent for Windows, macOS and Linux (X11).**
 
-Openparrot runs locally as a **stdio MCP server**, a **model-driven CLI**, or a single-action command. The same validator and approval checks sit in front of all three. Bring an existing MCP assistant or connect a model directly.
+I’m [Dennis Abari](https://www.linkedin.com/in/abaridennisjohn), an AI scientist and the creator of Openparrot. I built this project to explore a question you can test on your own computer. **How do we give a model the ability to act while keeping a person in control of what happens next?**
 
-![Openparrot compares three quotes, prepares a $384 request and blocks submission](docs/preview.png)
+Imagine you ask an assistant to find the best price for twelve desk lamps. It finds a supplier and fills in an order for $384. Should it click **Submit request**? If you asked for a quote, the task is already complete.
+
+![A completed request for twelve lamps with submission blocked and the draft saved](docs/preview.png)
+
+I use this example to teach three separate skills. The agent has to **observe** what is on the page, **decide** what to do next and **verify** what actually happened. You decide whether the proposed action is allowed. In the demo, a fixed rule stands in for your decision so you can see what a blocked action looks like.
+
+[Run the demo](#try-it-in-two-minutes) · [Follow the pictures](docs/walkthrough.md) · [Integrate with your app](docs/integration.md) · [Contribute](CONTRIBUTING.md) · [Contact me](#talk-to-me)
+
+## How the agent works
+
+A model can propose a small action such as `{"op":"read"}`. Openparrot checks that the request has the right shape, checks your disabled operations, and asks for approval. After approval, the browser, file or desktop adapter carries out that action. The result gives the model evidence for its next decision.
+
+You can study this process at four levels.
+
+| If you want to… | Start with… | Who chooses the next action? |
+| --- | --- | --- |
+| Learn one operation | [The terminal tutorial](docs/guide.md) | You |
+| Repeat a known procedure | [A JSON workflow](#choose-a-workflow) | The ordered steps in your file |
+| Give an existing assistant computer access | [The MCP server](#connect-an-mcp-assistant) | Your assistant |
+| Experiment with models | [The agent CLI](#run-an-agent-directly) | The model you select |
 
 ## Try it in two minutes
 
@@ -20,6 +39,27 @@ npm run demo
 The demo opens a local fixture in headless Chrome. A scripted buyer reads three quotes from the accessibility tree, calculates the best price for 12 lamps, fills the form and attempts to submit it. A fixed demo policy rejects the click. The script checks the form was never submitted and reads back the report it wrote.
 
 Expect **Harbor — 12 lamps for $384** and a temporary folder containing `preview.png` and `quote.md`. No model, account or purchase is involved. For a nonstandard Chrome installation set `PARROT_CHROME` to the browser executable.
+
+## Choose a workflow
+
+| Task | Start here | Result |
+| --- | --- | --- |
+| Research a page | [Source collection](examples/research.json) | Page snapshot with source URL and a CSV of links |
+| Export a web table | [Inventory export](examples/inventory.json) | A CSV you can open in Excel or LibreOffice |
+| Prepare a request | [Draft form](examples/draft.json) | A filled form with a verified summary and saved snapshot |
+| Compare quotes | [Visual walkthrough](docs/walkthrough.md) | A checked total and a blocked submission |
+| Update a document | [File tutorial](docs/guide.md) | A revised text file and original backup |
+
+![Equipment desk showing the source table and a draft for Studio to collect a desk lamp](docs/equipment.png)
+
+Try the two equipment examples without a model. Start `node examples/fixture.mjs` in one terminal. In a second terminal in the repo, run
+
+```sh
+node src/cli.js workflow examples/inventory.json
+node src/cli.js workflow examples/draft.json
+```
+
+Review each action and type `yes` to continue. Open `.openparrot/workspace/` to find the exports. Stop the sample server with Ctrl+C. [Follow the illustrated guide](docs/walkthrough.md) to adapt the examples.
 
 ## Connect an MCP assistant
 
@@ -41,9 +81,13 @@ Add this entry to your client's MCP server settings. Replace both absolute paths
 ```
 
 1. Restart your client. Look for a tool named `computer`. The example disables desktop access.
-2. Ask your assistant to “Open https://example.com, read the heading, and save the heading and URL in source.md using Openparrot.”
+2. Ask your assistant to “Open https://example.com, read the first paragraph, and save the paragraph and URL in source.md using Openparrot.”
 3. While each call is pending, run `node src/cli.js review` from the repo in another terminal. Check the target and arguments. Type `yes` to approve once. Any other answer denies it. Repeat for each call.
 4. Look in `.openparrot/workspace/`. The assistant supplies the intelligence, so this mode needs no provider key in Openparrot.
+
+The review prompt shows exactly what the assistant requested. This illustrated example approves one navigation.
+
+<img src="docs/review.png" width="650" alt="Terminal example approving navigation to example.com once">
 
 If review finds nothing, check that both processes use the same absolute `PARROT_HOME`. Requests expire after 90 seconds. Set your client timeout above that if possible. If the client times out, deny any outstanding request before retrying.
 
@@ -83,6 +127,23 @@ Replace the IDs with values from history. Resume gives the planner the last 12 e
 
 **Use a disposable account and a private workspace.** Approved reads can send page contents, files or the main screen to the model or MCP client. Run history is plaintext. Desktop input can operate any focused app, including a terminal. Review the [security boundaries](SECURITY.md) before enabling it.
 
-This is an early release. Browser control targets one Chrome tab per session. Native desktop control currently supports macOS only. There is no built-in search index. Research uses the browser to visit sources and interact with search pages.
+This is an early release. Browser control targets one Chrome tab per session. See [desktop setup](docs/guide.md#desktop-setup) for Windows, macOS and Linux X11. Wayland users can still automate Chrome and files. There is no built-in search index. Research uses the browser to visit sources and interact with search pages.
 
 See the [operator guide](docs/guide.md) for actions, desktop permissions and troubleshooting. See [contributing](CONTRIBUTING.md) for the code map and tests. Released under the [MIT license](LICENSE).
+
+## Build Openparrot with us
+
+I’m looking for engineers, designers, accessibility testers and technical writers. Help make computer control more reliable on the devices you use. Start with a [scoped project](CONTRIBUTING.md#open-projects), [propose a workflow](https://github.com/Dennisabari/Openparrot/issues/new?template=workflow.md), or [report a reproducible bug](https://github.com/Dennisabari/Openparrot/issues/new?template=bug.md). First-time contributors are welcome.
+
+## Review the project
+
+I’d love an honest review from anyone who tries Openparrot. Which action did you hesitate to approve? Was there enough information to make that decision? Did your application behave differently from the example?
+
+[Share a review on GitHub](https://github.com/Dennisabari/Openparrot/issues/new?template=review.md) or send me a private note. Please keep real customer data, private screenshots and credentials out of public reports. Follow [SECURITY.md](SECURITY.md) for vulnerabilities.
+
+## Talk to me
+
+I’m available for engineering roles, technical collaborations, conference talks, workshops and live demonstrations. If you’re building a team working on AI agents or computer use, I’d love to hear what you’re trying to solve. For a speaking invitation, please include the audience, date, time zone and format.
+
+**Dennis Abari** · AI scientist and creator of Openparrot
+[Email me at Dennisabarijohn@gmail.com](mailto:Dennisabarijohn@gmail.com) · [Connect on LinkedIn](https://www.linkedin.com/in/abaridennisjohn)

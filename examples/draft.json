@@ -1,0 +1,13 @@
+[
+  { "op": "open", "url": "http://127.0.0.1:8181/" },
+  { "op": "fill", "selector": "#team", "value": "Studio" },
+  { "op": "select", "selector": "#item", "value": "lamp" },
+  { "op": "check", "selector": "#pickup", "checked": true },
+  {
+    "op": "expect",
+    "selector": "output",
+    "contains": "Studio • lamp • pickup"
+  },
+  { "op": "read" },
+  { "op": "save", "name": "request.json", "format": "json" }
+]

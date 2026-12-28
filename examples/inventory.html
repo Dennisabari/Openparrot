@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Openparrot sample inventory</title>
+  <style>
+    body {
+      font: 20px system-ui;
+      background: #102f2d;
+      color: #faf7eb;
+      margin: 50px auto;
+      max-width: 1050px;
+    }
+    header {
+      color: #baf795;
+      font: 600 18px monospace;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 32px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      align-self: start;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 18px;
+      border-bottom: 1px solid #466965;
+    }
+    th {
+      color: #baf795;
+    }
+    form {
+      display: grid;
+      gap: 15px;
+      background: #faf7eb;
+      color: #102f2d;
+      padding: 28px;
+      border-radius: 16px;
+    }
+    input,
+    select {
+      font: inherit;
+      padding: 8px;
+    }
+    output {
+      background: #baf795;
+      padding: 12px;
+      border-radius: 8px;
+    }
+  </style>
+  <header>◒ OPENPARROT &nbsp; / &nbsp; LOCAL WORKFLOW</header>
+  <h1>Equipment desk</h1>
+  <main>
+    <table id="inventory">
+      <tr>
+        <th>Equipment</th>
+        <th>In stock</th>
+        <th>Unit cost</th>
+      </tr>
+      <tr>
+        <td>Desk lamp</td>
+        <td>18</td>
+        <td>$32</td>
+      </tr>
+      <tr>
+        <td>Monitor arm</td>
+        <td>6</td>
+        <td>$58</td>
+      </tr>
+      <tr>
+        <td>USB hub</td>
+        <td>12</td>
+        <td>$45</td>
+      </tr>
+    </table>
+    <form onsubmit="return false;">
+      <label for="team">Team</label><input id="team" />
+      <label for="item">Equipment</label
+      ><select id="item">
+        <option value="hub">USB hub</option>
+        <option value="lamp">Desk lamp</option>
+      </select>
+      <label><input type="checkbox" id="pickup" /> Collect in person</label>
+      <output>Draft</output>
+    </form>
+  </main>
+  <script>
+    const field = (id) => document.getElementById(id);
+    document.addEventListener("input", () => {
+      document.querySelector("output").textContent = [
+        field("team").value,
+        field("item").value,
+        field("pickup").checked ? "pickup" : "delivery",
+      ].join(" • ");
+    });
+  </script>
+</html>

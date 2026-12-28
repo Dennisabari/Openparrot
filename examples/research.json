@@ -1,0 +1,8 @@
+[
+  { "op": "open", "url": "https://example.com" },
+  { "op": "expect", "selector": "body", "contains": "documentation" },
+  { "op": "read" },
+  { "op": "save", "name": "source.json", "format": "json" },
+  { "op": "links" },
+  { "op": "save", "name": "references.csv", "format": "csv" }
+]
