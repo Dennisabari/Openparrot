@@ -33,6 +33,7 @@ export async function demo() {
   try {
     await page.setViewportSize({ width: 1170, height: 750 });
     await page.setContent(fixture);
+    await page.screenshot({ path: join(root, "quotes.png") });
     const act = gate(computer, async (details) => {
       const { action } = JSON.parse(details);
       console.log(
@@ -52,6 +53,7 @@ export async function demo() {
     await act({ op: "fill", selector: "#vendor", value: vendor });
     await act({ op: "fill", selector: "#total", value: total });
     assert.equal(await page.locator("#total").inputValue(), "$384");
+    await page.locator("aside").screenshot({ path: join(root, "draft.png") });
     await assert.rejects(act({ op: "click", selector: "button" }), /denied/);
     assert.equal(await page.getAttribute("body", "data-sent"), null);
     const name = "quote.md";
