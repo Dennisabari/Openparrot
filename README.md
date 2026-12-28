@@ -147,6 +147,10 @@ If Openparrot helped you build something or learn how computer-use agents work, 
 
 **USDT on TRON (TRC20)**
 
+<img src="docs/usdt-trc20.png" width="296" alt="QR code for Openparrot’s TRON donation address, also printed below">
+
+Scan with your wallet or copy the address below. The QR code contains only the address.
+
 ```text
 TMDFXCpJDu9s5jynr88gdsAr42WLLL1F1x
 ```
