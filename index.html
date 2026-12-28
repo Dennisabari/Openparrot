@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Openparrot · Interactive computer-use demo</title>
+    <meta
+      name="description"
+      content="Watch Openparrot reproduce a software regression in Folio. Review the evidence and decide whether to create a sample issue. No installation or API key needed."
+    />
+    <link rel="icon" href="extension/icons/parrot.svg" />
+    <link rel="stylesheet" href="project.css" />
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="logo" href="./"
+          ><img
+            width="36"
+            height="36"
+            alt=""
+            src="extension/icons/parrot.svg"
+          />Openparrot</a
+        >
+        <a href="#demo">Demo</a>
+        <a href="#chrome" class="extra">Chrome extension</a>
+        <a href="https://github.com/Dennisabari/Openparrot" class="repo"
+          >GitHub ↗</a
+        >
+      </div>
+    </nav>
+    <main>
+      <section class="intro">
+        <div class="wrap">
+          <div class="introtext">
+            <div class="eyebrow">OPEN-SOURCE COMPUTER USE</div>
+            <h1>Watch it work.<br />Decide what ships.</h1>
+            <p>
+              Three people reported missing edits. Watch Openparrot test two
+              builds of a document editor, then decide whether to file a release
+              blocker.
+            </p>
+            <div class="actions">
+              <button id="start">Run the demo <span>→</span></button
+              ><a href="#chrome">Get the extension</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap" id="demo">
+        <div class="title">
+          <h2>Folio <span>/</span> Release investigation</h2>
+          <a href="extension/lab.html">Full screen ↗</a>
+        </div>
+        <p class="note">
+          A scripted walkthrough with fictional reports. No account, API key or
+          access to your computer required.
+        </p>
+        <div class="stage">
+          <iframe
+            title="Interactive Folio editor and issue tracker"
+            src="extension/lab.html"
+          ></iframe>
+        </div>
+        <p class="tip">
+          Try it yourself in <b>Test lab</b>. Switch to build 2.4.1, type a
+          line, visit Meeting notes and return. Did your edit survive?
+        </p>
+      </section>
+      <section id="chrome">
+        <div class="wrap">
+          <div class="eyebrow">OPENPARROT FOR CHROME · 0.2</div>
+          <h2>Bring it to your own tabs.</h2>
+          <p>
+            Collect sources, compare versions and export tables locally. Connect
+            an AI provider for research briefs and reviewed browser actions.
+          </p>
+          <div class="actions">
+            <a class="download" href="Openparrot-Chrome.zip" download
+              >Download ZIP ↓</a
+            ><a
+              href="https://github.com/Dennisabari/Openparrot/blob/main/docs/chrome/README.md"
+              >Installation guide ↗</a
+            >
+          </div>
+          <div class="shots">
+            <figure>
+              <figcaption>Save sources</figcaption>
+              <img
+                loading="lazy"
+                src="docs/chrome/notebook.png"
+                alt="Notebook with quotes from two editor builds"
+              />
+            </figure>
+            <figure>
+              <figcaption>Compare versions</figcaption>
+              <img
+                loading="lazy"
+                src="docs/chrome/changes.png"
+                alt="One line added and one removed"
+              />
+            </figure>
+            <figure>
+              <figcaption>Export results</figcaption>
+              <img
+                loading="lazy"
+                src="docs/chrome/export.png"
+                alt="Build status table ready for download"
+              />
+            </figure>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a href="https://www.linkedin.com/in/abaridennisjohn"
+        >Built by Dennis Abari ↗</a
+      ><a
+        href="https://github.com/Dennisabari/Openparrot/blob/main/CONTRIBUTING.md"
+        >Contribute ↗</a
+      ><a href="https://github.com/Dennisabari/Openparrot/issues">Feedback ↗</a>
+    </footer>
+    <script>
+      const frame = document.querySelector("iframe");
+      const start = document.querySelector("#start");
+      function prepare() {
+        const doc = frame.contentDocument;
+        if (!doc?.querySelector("#start")) return;
+        const fit = () => {
+          frame.style.height = doc.body.scrollHeight + "px";
+        };
+        new ResizeObserver(fit).observe(doc.body);
+        fit();
+        const run = doc.querySelector("#start");
+        run.addEventListener("click", () => {
+          start.firstChild.textContent = "View progress ";
+        });
+        start.firstChild.textContent = "Run the demo ";
+      }
+      frame.addEventListener("load", prepare);
+      if (frame.contentDocument?.readyState === "complete") prepare();
+      start.onclick = () => {
+        document.querySelector("#demo").scrollIntoView();
+        const run = frame.contentDocument?.querySelector("#start");
+        if (run?.getClientRects().length) run.click();
+      };
+    </script>
+  </body>
+</html>
