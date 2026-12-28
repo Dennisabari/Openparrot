@@ -19,6 +19,16 @@ jobs:
       - run: npm test
       - run: npm run demo
       - run: node examples/verify.mjs
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Get-ChildItem src/native/*.ps1 | ForEach-Object {
+            [void][scriptblock]::Create((Get-Content $_.FullName -Raw))
+          }
+      - if: runner.os == 'macOS'
+        run: osacompile -l JavaScript -o "$RUNNER_TEMP/controls.scpt" src/native/controls.jxa
+      - if: runner.os == 'Linux'
+        run: python3 -m py_compile src/native/controls.py
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update

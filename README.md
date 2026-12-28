@@ -2,7 +2,7 @@
 
 **An open-source computer-use agent with a Chrome side panel, a command-line interface and an MCP server.**
 
-[**Run the interactive demo →**](https://dennisabari.github.io/Openparrot/) · [Download Chrome 0.3.0](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Installation guide](docs/chrome/README.md) · [Developer guide](docs/integration.md)
+[**Run the interactive demo →**](https://dennisabari.github.io/Openparrot/) · [Download Chrome 0.3.1](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Installation guide](docs/chrome/README.md) · [Developer guide](docs/integration.md)
 
 I’m [Dennis Abari](https://www.linkedin.com/in/abaridennisjohn), a Software Engineer and Generalist AI Trainer. I built Openparrot to explore a question you can test yourself. **How can an agent do useful work while you stay in control of what happens next?**
 
@@ -15,6 +15,20 @@ Six reports arrive before a release. Three people say their edits disappeared. [
 Watch Openparrot filter the reports, write a line in each editor build and switch documents. Build 2.4.1 says the edit was saved, but the text disappears. Review the reproduction steps, then **Create sample issue** or **Decline**. Download the report to keep the evidence and your decision.
 
 Folio is a working sample app with a deliberately faulty editor. The demonstration uses scripted actions and fictional reports. It never connects to your issue tracker. [Follow the walkthrough](docs/walkthrough.md) or [download the standalone HTML demo](https://github.com/Dennisabari/Openparrot/raw/refs/heads/main/Openparrot-Demo.html).
+
+## Work inside an app
+
+Try a task with a result you can check. [Follow the in-app guide](docs/in-app.md) to run these examples.
+
+| Ask Openparrot to… | What you can review |
+| --- | --- |
+| Build a quarterly cost review | [Excel formulas and chart, Word report and PowerPoint deck](examples/office-review.json) in Windows desktop Office |
+| Cut two clips into an eight-second sequence | [An editable Shotcut project and a silent MP4 preview](examples/rough-cut.json) |
+| Move a task to Done | The card in its destination column in managed Chrome |
+| Draft a reply | Text inserted into a compatible blank web editor after approval |
+| Find a control by name | The foreground app, window, role and label before activation |
+
+Native accessibility and Office adapters are experimental. The video renderer and browser edits have been tested with local examples. Run `node src/cli.js playbook excel` to see how the agent approaches one task. Each catalog entry has guidance. Dedicated integrations are listed above.
 
 ## Which apps can I use?
 

@@ -1,0 +1,89 @@
+// System Events exposes AX actions without synthesizing mouse coordinates.
+ObjC.import("Foundation");
+function run() {
+  const a = JSON.parse(
+    ObjC.unwrap(
+      $.NSProcessInfo.processInfo.environment.objectForKey(
+        "OPENPARROT_REQUEST",
+      ),
+    ),
+  );
+  const events = Application("System Events");
+  const proc = events.applicationProcesses.whose({ frontmost: true })[0];
+  const window = proc.windows[0];
+  const context = {
+    pid: proc.unixId(),
+    app: proc.name(),
+    window: window.name() || "",
+  };
+  if (a.op === "menu") {
+    if (!Object.keys(context).every((k) => context[k] === a.context[k]))
+      throw Error("Foreground window changed");
+    let item = proc.menuBars[0].menuBarItems.byName(a.path[0]);
+    for (let i = 1; i < a.path.length; i++) {
+      const matches = item.menus[0].menuItems.whose({ name: a.path[i] })();
+      if (matches.length !== 1) throw Error("Expected one matching menu item");
+      item = matches[0];
+    }
+    if (!a.press)
+      return JSON.stringify({
+        items: item.menus[0].menuItems.name().filter(Boolean).slice(0, 80),
+      });
+    if (
+      a.path.length < 2 ||
+      !item.enabled() ||
+      !proc.frontmost() ||
+      (proc.windows[0].name() || "") !== context.window
+    )
+      throw Error("Menu unavailable or window changed");
+    item.click();
+    return JSON.stringify({ dispatched: a.path });
+  }
+  const queue = [window],
+    controls = [];
+  function read(fn) {
+    try {
+      return fn() || "";
+    } catch (_) {
+      return "";
+    }
+  }
+  for (let i = 0; i < queue.length && i < 150; i++) {
+    const el = queue[i];
+    const role = read(() => el.role());
+    if (read(() => el.subrole()) === "AXSecureTextField") continue;
+    const label =
+      read(() => el.name()) ||
+      read(() => el.description()) ||
+      (role === "AXStaticText" && read(() => el.value()));
+    if (typeof label === "string" && label && label.length <= 256 && role) {
+      const item = { index: i, role, label };
+      controls.push(item);
+      if (a.op === "control" && a.target.index === i) {
+        const live = Object.assign({}, context, item);
+        if (
+          !Object.keys(live).every((k) => live[k] === a.target[k]) ||
+          !proc.frontmost() ||
+          (proc.windows[0].name() || "") !== context.window ||
+          !el.enabled()
+        )
+          throw Error("Control changed or disabled");
+        if (a.method === "press") el.actions.byName("AXPress").perform();
+        else el.attributes.byName("AXFocused").value = true;
+        return JSON.stringify({ dispatched: a.method, target: live });
+      }
+    }
+    if (queue.length < 150) {
+      const children = read(() => el.uiElements()) || [];
+      for (let j = 0; j < children.length && queue.length < 150; j++)
+        queue.push(children[j]);
+    }
+  }
+  if (a.op === "control") throw Error("Control unavailable. Inspect again.");
+  return JSON.stringify({
+    menus: read(() => proc.menuBars[0].menuBarItems.name()),
+    context,
+    controls,
+    limited: queue.length >= 150,
+  });
+}

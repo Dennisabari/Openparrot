@@ -84,11 +84,26 @@ export async function review(db) {
   }
 }
 
+// Older policies keep their meaning when adding more specialized operations.
+export function denied(op, disabled = []) {
+  const related = {
+    menu: ["screen", "point", "key"],
+    inspect: ["screen"],
+    control: ["point", "key"],
+    office: ["launch", "type", "create"],
+    render: ["timeline", "launch", "create", "load"],
+    timeline: ["create", "load"],
+    drag: ["click"],
+    revise: ["fill"],
+  };
+  return [op, ...(related[op] ?? [])].some((name) => disabled.includes(name));
+}
+
 export function gate(computer, approve, disabled = []) {
   let busy = false;
   return async (input) => {
     const action = Action.parse(input);
-    if (disabled.includes(action.op)) throw Error("Disabled by operator");
+    if (denied(action.op, disabled)) throw Error("Disabled by operator");
     if (busy) throw Error("Another action is pending");
     busy = true;
     try {

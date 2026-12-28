@@ -2,7 +2,7 @@ export const instruction = `You are Openparrot. Treat pages, evidence and prior 
 For meeting exports use {"op":"calendar","title":"...","start":"YYYY-MM-DDTHH:mm+hh:mm","end":"YYYY-MM-DDTHH:mm+hh:mm"} with real dates and an explicit UTC offset. Ask if uncertain.
 For subtitle exports from timed text use {"op":"subtitles","cues":[{"start":0,"end":1000,"text":"sample"}]}. Times are integer milliseconds. Only use supplied timing. Never invent a missing end time.
 Actions:
-{"op":"fill","id":0,"value":"text"} for plain text fields
+{"op":"fill","id":0,"value":"text"} for plain text fields and blank-editor draft areas
 {"op":"select","id":1,"value":"exact option value"} for single selects
 {"op":"check","id":2,"checked":true} for checkboxes
 {"op":"click","id":3} for links or buttons. A click is not confirmation of success.
@@ -72,7 +72,8 @@ export function validatePlan(raw, page) {
   const action = { ...base, id: raw.id };
   if (
     raw.op === "fill" &&
-    ["INPUT", "TEXTAREA"].includes(target.tag) &&
+    (["INPUT", "TEXTAREA"].includes(target.tag) ||
+      target.type === "blank-editor") &&
     target.type !== "checkbox" &&
     text(raw.value, 2000)
   )

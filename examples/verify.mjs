@@ -1,4 +1,5 @@
 // Run only the checked-in fixture examples in an isolated browser and temp folder.
+import { inspect } from "../extension/page.js";
 import { launch, Computer } from "../src/actions.js";
 import { gate } from "../src/session.js";
 import { workflow } from "../src/workflow.js";
@@ -26,6 +27,8 @@ try {
       ? action.url === local
       : [
           "read",
+          "drag",
+          "revise",
           "fill",
           "select",
           "check",
@@ -72,7 +75,48 @@ try {
   assert.equal(fixed.passed, 1);
   await session.page.setViewportSize({ width: 1160, height: 570 });
   await session.page.screenshot({ path: join(root, "equipment.png") });
-  console.log(root);
+  const page = session.page;
+  await page.setContent(
+    '<div contenteditable="true" id="doc">Prior</div><div aria-label="Reply" contenteditable="true"><br></div><div draggable="true" id="card">Fix sync</div><section style="height:100px" id="done" ondragover="event.preventDefault()" ondrop="this.append(document.querySelector(\'#card\'))">Done</section>',
+  );
+  await assert.rejects(
+    act({ op: "revise", selector: "#doc", before: "stale", value: "Broken" }),
+    /changed/,
+  );
+  await act({
+    op: "revise",
+    selector: "#doc",
+    before: "Prior",
+    value: "Reviewed",
+  });
+  assert.equal(await page.innerText("#doc"), "Reviewed");
+  await act({ op: "drag", selector: "#card", destination: "#done" });
+  await act({ op: "expect", selector: "#done", contains: "Fix sync" });
+  const invoke = (mode, request) =>
+    page.evaluate(
+      ({ mode, request }) =>
+        window.inspectFixture(mode, request, location.href),
+      { mode, request },
+    );
+  await page.addScriptTag({
+    content: "window.inspectFixture=" + inspect.toString(),
+  });
+  const { targets, snapshotId } = await invoke("snapshot");
+  assert.equal(targets.length, 1);
+  assert.equal(targets[0].type, "blank-editor");
+  const req = {
+    snapshotId,
+    target: targets[0],
+    id: 0,
+    value: "Draft for review",
+  };
+  assert.equal((await invoke("fill", req)).verified, true);
+  assert.equal(await page.innerText("[aria-label=Reply]"), req.value);
+  assert.equal((await invoke("fill", req)).stale, true);
+  console.log(
+    "Verified stale edit rejection, draft insertion and card movement",
+    root,
+  );
 } finally {
   await computer.close();
 }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Openparrot",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Review browser actions, collect links, export tables and guide an AI assistant from your side panel.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "sidePanel", "storage"],

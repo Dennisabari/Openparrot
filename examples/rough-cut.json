@@ -1,0 +1,18 @@
+[
+  {
+    "op": "timeline",
+    "name": "review.mlt",
+    "clips": [
+      { "source": "intro.mp4", "start": 25, "frames": 75 },
+      { "source": "demo.mp4", "start": 50, "frames": 125 }
+    ]
+  },
+  {
+    "op": "render",
+    "name": "review.mp4",
+    "clips": [
+      { "source": "intro.mp4", "start": 25, "frames": 75 },
+      { "source": "demo.mp4", "start": 50, "frames": 125 }
+    ]
+  }
+]

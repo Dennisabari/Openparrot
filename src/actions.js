@@ -1,3 +1,6 @@
+import { playbook } from "./playbooks.js";
+import { target, officeTask, foreground, native } from "./native/index.js";
+import { clip, timeline } from "./timeline.js";
 import { applications, launchApp, installedApps } from "./apps.js";
 import { analyze } from "../extension/analysis.js";
 import { criteria, scorecard } from "./scorecard.js";
@@ -27,6 +30,29 @@ export const Action = z.discriminatedUnion("op", [
   action("open", { url: z.url({ protocol: /^https?$/ }) }),
   action("read"),
   action("apps"),
+  action("playbook", { app: z.enum(Object.keys(applications)) }),
+  action("inspect"),
+  action("menu", {
+    context: target.pick({ pid: true, app: true, window: true }),
+    path: z.array(z.string().min(1).max(120)).min(1).max(4),
+    press: z.boolean(),
+  }),
+  action("control", { target, method: z.enum(["press", "focus"]) }),
+  action("office", { task: officeTask }),
+  action("render", {
+    name: name.regex(/\.mp4$/i),
+    clips: z.array(clip).min(1).max(40),
+  }),
+  action("timeline", {
+    name: name.regex(/\.mlt$/i),
+    clips: z.array(clip).min(1).max(40),
+  }),
+  action("drag", { selector: text, destination: text }),
+  action("revise", {
+    selector: text,
+    before: z.string().max(12000),
+    value: text,
+  }),
   action("shortcut", {
     name: z.enum([
       "find",
@@ -146,6 +172,13 @@ export class Computer {
   }
 
   async execute(a) {
+    if (a.op === "playbook") return playbook(a.app);
+    if (a.op === "menu" && process.platform !== "darwin")
+      throw Error("Menu paths require macOS");
+    if (a.op === "menu" || a.op === "inspect" || a.op === "control")
+      return foreground(a);
+    if (a.op === "office") return native(a);
+    if (a.op === "timeline" || a.op === "render") return timeline(this.root, a);
     if (a.op === "apps") return installedApps();
     if (a.op === "launch") return launchApp(a.app);
     if (["list", "load", "edit", "create", "move"].includes(a.op))
@@ -155,6 +188,28 @@ export class Computer {
     this.session ??= await launch(process.env.PARROT_HEADLESS === "1");
     const { page } = this.session;
     switch (a.op) {
+      case "drag":
+        await page.locator(a.selector).dragTo(page.locator(a.destination));
+        break;
+      case "revise": {
+        const editor = await page.locator(a.selector).elementHandle();
+        if ((await page.locator(a.selector).count()) !== 1)
+          throw Error("Expected one editor");
+        const actual = await editor.evaluate((el) => {
+          if (
+            !el.isContentEditable ||
+            !el.hasAttribute("contenteditable") ||
+            el.querySelector(":not(br)")
+          )
+            throw Error("Expected a plain editable block");
+          return el.innerText;
+        });
+        if (actual !== a.before) throw Error("Editor changed. Read again.");
+        await editor.fill(a.value);
+        if ((await editor.innerText()) !== a.value)
+          throw Error("Edit uncertain. Check the document.");
+        return { verified: true, url: page.url() };
+      }
       case "open":
         await page.goto(a.url, { waitUntil: "domcontentloaded" });
         break;

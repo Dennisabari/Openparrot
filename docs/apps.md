@@ -2,6 +2,8 @@
 
 Use the [setup guide](guide.md) first. Native control runs through the CLI or an MCP assistant on the same desktop. Chrome’s side panel works with webpages and pasted material.
 
+See [working inside applications](in-app.md) for native accessibility, Office drafts, video editing and browser workflows. Try `node src/cli.js playbook shotcut` for an example.
+
 ## Try a safe first task
 
 1. Run `node src/cli.js apps` to list likely installations. Look for `calculator`.

@@ -112,10 +112,19 @@ export function inspect(mode, request, url) {
       count: table.rows.length,
     };
   }
+  const blankEditor = (el) =>
+    el.isContentEditable &&
+    el.hasAttribute("contenteditable") &&
+    !el.parentElement?.isContentEditable &&
+    !el.textContent &&
+    !el.querySelector(":not(br)") &&
+    el.getAttribute("aria-label")?.trim() &&
+    el.getAttribute("aria-disabled") !== "true" &&
+    el.getAttribute("aria-readonly") !== "true";
   const describe = (el, id) => ({
     id,
     tag: el.tagName,
-    type: el.type || "",
+    type: blankEditor(el) ? "blank-editor" : el.type || "",
     label: clean(
       el.labels?.[0]?.innerText ||
         el.getAttribute("aria-label") ||
@@ -150,10 +159,14 @@ export function inspect(mode, request, url) {
   if (mode === "snapshot") {
     const elements = [
       ...document.querySelectorAll(
-        "a[href],button,input:not([type]),input[type=text],input[type=email],input[type=search],input[type=checkbox],select:not([multiple]),textarea",
+        "a[href],button,input:not([type]),input[type=text],input[type=email],input[type=search],input[type=checkbox],select:not([multiple]),textarea,[contenteditable]",
       ),
     ]
-      .filter(allowed)
+      .filter(
+        (el) =>
+          (!el.hasAttribute("contenteditable") || blankEditor(el)) &&
+          allowed(el),
+      )
       .slice(0, 60);
     const targets = elements.map(describe);
     const snapshotId = crypto.randomUUID();
@@ -221,6 +234,21 @@ export function inspect(mode, request, url) {
   )
     return { error: "Target changed. No action was taken.", stale: true };
   globalThis.openparrotTargets = null;
+  if (mode === "fill" && blankEditor(el)) {
+    el.focus();
+    if (document.activeElement !== el || !blankEditor(el))
+      return { verified: false, text: "Editor changed during focus." };
+    const selection = window.getSelection();
+    selection.collapse(el, 0);
+    document.execCommand("insertText", false, request.value);
+    const verified = el.isConnected && el.innerText === request.value;
+    return {
+      verified,
+      text: verified
+        ? "Draft inserted. Verify before sending."
+        : "Editor outcome uncertain. Check the draft.",
+    };
+  }
   if (mode === "check" && el.matches("input[type=checkbox]")) {
     if (el.checked !== request.checked) el.click();
     const verified = el.isConnected && el.checked === request.checked;

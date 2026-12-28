@@ -31,6 +31,14 @@ Each command starts a new process. For browser sessions use MCP or `run` so the 
 | create | name, content | Write a new file only |
 | edit | name, find, replacement | Replace a unique literal passage after creating a .bak copy |
 | move | name, to | Rename within the workspace without overwriting |
+| playbook | app | Retrieve task guidance and result checks |
+| inspect | none | List accessible controls in the foreground window |
+| control | method, target | Press or focus a named control using the exact observed context |
+| menu | context, path, press | List or choose a macOS menu item |
+| office | task | Build a new Windows desktop budget, report or deck |
+| timeline, render | name, clips | Create an editable MLT project or silent video preview |
+| drag | selector, destination | Drag between managed Chrome elements |
+| revise | selector, before, value | Update one plain editable block after checking its text |
 | apps | none | Discover [native apps](apps.md) |
 | launch | app | Request a catalog ID such as chrome or shotcut |
 | shortcut | name | find, save, undo, bold, italic, newTab, addressBar, selectAll, zoomIn or zoomOut |

@@ -1,0 +1,43 @@
+[
+  {
+    "op": "office",
+    "task": {
+      "kind": "budget",
+      "rows": [
+        { "item": "Hosting", "planned": 1200, "actual": 1300 },
+        { "item": "Travel", "planned": 800, "actual": 650 }
+      ]
+    }
+  },
+  {
+    "op": "office",
+    "task": {
+      "kind": "report",
+      "title": "Quarterly cost review",
+      "sections": [
+        {
+          "heading": "Result",
+          "body": "Spend was 1,950 against a budget of 2,000."
+        },
+        {
+          "heading": "Follow-up",
+          "body": "Review the 100 hosting overrun before renewal."
+        }
+      ]
+    }
+  },
+  {
+    "op": "office",
+    "task": {
+      "kind": "deck",
+      "slides": [
+        { "title": "Cost review", "body": "50 under budget overall" },
+        {
+          "title": "Drivers",
+          "body": "Travel savings of 150 offset a hosting overrun of 100."
+        },
+        { "title": "Decision", "body": "Review hosting usage before renewal." }
+      ]
+    }
+  }
+]

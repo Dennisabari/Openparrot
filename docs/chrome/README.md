@@ -65,6 +65,8 @@ Click **Connect AI**. Choose OpenAI, Anthropic, Gemini or DeepSeek. Enter a supp
 
 Try “Summarize this article in three bullet points” or “Fill the issue title with ‘Missing edits after switching notes’ and stop.” The extension asks before reading, before sending data to your provider and before each proposed click or edit. Inspect the text, target and destination. If you decline, the pending operation stops. Earlier steps remain in effect.
 
+In Chrome 0.3.1 you can approve draft insertion in a blank, labeled web editor. Inspect the destination first because shared workspaces can publish edits immediately. [See the app guide](../in-app.md#edit-web-content).
+
 The assistant can propose a click, text edit, checkbox change or single selection. Review the target and approve each step. Choose **Continue** for a fresh read on the same tab and origin. If a control changed, inspect the page before choosing **Replan**. Tasks have a ten-round limit. A successful click alone cannot prove the website saved anything.
 
 ## App skills and Spreadsheet lab
