@@ -20,6 +20,7 @@ Each command starts a new process. For browser sessions use MCP or `run` so the 
 | read | none | Return URL and up to 12,000 characters of accessibility information |
 | links | none | Collect up to 100 HTTP(S) links as label and URL pairs |
 | table | selector | Extract up to 200 HTML table rows |
+| scorecard | checks | [Evaluate up to 20 text criteria](scorecard.md) and return individual outcomes and a pass count |
 | expect | selector, contains | Stop a workflow if visible text does not include the expected phrase |
 | check | selector, checked | Set a checkbox to true or false |
 | select | selector, value | Choose an option by its HTML value |

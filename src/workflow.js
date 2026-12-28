@@ -1,15 +1,15 @@
 import { z } from "zod";
-import { Action } from "./actions.js";
+import { Action, name } from "./actions.js";
 import { describe } from "./session.js";
 
 // A saved observation is always displayed and approved as a normal create.
 // Page text cannot supply a selector, path or a later operation.
 const save = z.strictObject({
   op: z.literal("save"),
-  name: z.string().min(1),
+  name,
   format: z.enum(["json", "csv", "text"]),
 });
-const plan = z
+export const plan = z
   .array(z.union([Action, save]))
   .min(1)
   .max(50);

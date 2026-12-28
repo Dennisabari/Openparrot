@@ -40,3 +40,22 @@ test("reject a malformed workflow before the first action", async () => {
     /Invalid/,
   );
 });
+
+test("scorecard rejects empty checks and unsafe output names before execution", async () => {
+  const check = { label: "team", selector: "output", contains: "Studio" };
+  for (const checks of [
+    [],
+    Array(21).fill(check),
+    [{ ...check, contains: " " }],
+  ]) {
+    await assert.rejects(
+      workflow([{ op: "read" }, { op: "scorecard", checks }], assert.fail),
+    );
+  }
+  await assert.rejects(
+    workflow(
+      [{ op: "read" }, { op: "save", format: "csv", name: "../result.csv" }],
+      assert.fail,
+    ),
+  );
+});

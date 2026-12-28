@@ -2,7 +2,7 @@
 
 **An open-source computer-use agent for Windows, macOS and Linux (X11).**
 
-I’m [Dennis Abari](https://www.linkedin.com/in/abaridennisjohn), an AI scientist and the creator of Openparrot. I built this project to explore a question you can test on your own computer. **How do we give a model the ability to act while keeping a person in control of what happens next?**
+I’m [Dennis Abari](https://www.linkedin.com/in/abaridennisjohn), a Software Engineer and Generalist AI Trainer. I built Openparrot to explore a question you can test on your own computer. **How do we give a model the ability to act while keeping a person in control of what happens next?**
 
 Imagine you ask an assistant to find the best price for twelve desk lamps. It finds a supplier and fills in an order for $384. Should it click **Submit request**? If you asked for a quote, the task is already complete.
 
@@ -44,6 +44,7 @@ Expect **Harbor — 12 lamps for $384** and a temporary folder containing `previ
 
 | Task | Start here | Result |
 | --- | --- | --- |
+| Evaluate an agent’s work | [Scorecard lesson](docs/scorecard.md) | A CSV showing which requirements passed and which need attention |
 | Research a page | [Source collection](examples/research.json) | Page snapshot with source URL and a CSV of links |
 | Export a web table | [Inventory export](examples/inventory.json) | A CSV you can open in Excel or LibreOffice |
 | Prepare a request | [Draft form](examples/draft.json) | A filled form with a verified summary and saved snapshot |
@@ -52,14 +53,14 @@ Expect **Harbor — 12 lamps for $384** and a temporary folder containing `previ
 
 ![Equipment desk showing the source table and a draft for Studio to collect a desk lamp](docs/equipment.png)
 
-Try the two equipment examples without a model. Start `node examples/fixture.mjs` in one terminal. In a second terminal in the repo, run
+Try these two equipment examples without a model. Start `node examples/fixture.mjs` in one terminal. In a second terminal in the repo, run
 
 ```sh
 node src/cli.js workflow examples/inventory.json
 node src/cli.js workflow examples/draft.json
 ```
 
-Review each action and type `yes` to continue. Open `.openparrot/workspace/` to find the exports. Stop the sample server with Ctrl+C. [Follow the illustrated guide](docs/walkthrough.md) to adapt the examples.
+To inspect a workflow without executing it, use `node src/cli.js preview examples/draft.json`. When running the workflow, review each action and type `yes` to continue. Open `.openparrot/workspace/` to find the exports. Stop the sample server with Ctrl+C. [Follow the illustrated guide](docs/walkthrough.md) to adapt the examples.
 
 ## Connect an MCP assistant
 
@@ -160,7 +161,9 @@ TMDFXCpJDu9s5jynr88gdsAr42WLLL1F1x
 
 ## Talk to me
 
-I’m available for engineering roles, technical collaborations, conference talks, workshops and live demonstrations. If you’re building a team working on AI agents or computer use, I’d love to hear what you’re trying to solve. For a speaking invitation, please include the audience, date, time zone and format.
+**Invite me to an AI training project.** I’m interested in evaluating model responses, designing scoring rubrics, reviewing training examples and testing how agents handle real computer tasks. [Email me about your project](mailto:Dennisabarijohn@gmail.com?subject=AI%20training%20project) with the task, the expertise you need and your timeline.
 
-**Dennis Abari** · AI scientist and creator of Openparrot
+I’m also available for engineering roles, technical collaborations, conference talks, workshops and live demonstrations. If you’re building a team working on AI agents or computer use, I’d love to hear what you’re trying to solve. For a speaking invitation, please include the audience, date, time zone and format.
+
+**Dennis Abari** · Software Engineer · Generalist AI Trainer · Creator of Openparrot
 [Email me at Dennisabarijohn@gmail.com](mailto:Dennisabarijohn@gmail.com) · [Connect on LinkedIn](https://www.linkedin.com/in/abaridennisjohn)

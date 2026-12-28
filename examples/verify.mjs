@@ -32,10 +32,11 @@ try {
           "expect",
           "create",
           "table",
+          "scorecard",
           "load",
         ].includes(action.op);
   });
-  for (const file of ["inventory", "draft"]) {
+  for (const file of ["inventory", "draft", "scorecard"]) {
     const steps = JSON.parse(
       await readFile(new URL(file + ".json", import.meta.url), "utf8"),
     );
@@ -49,6 +50,26 @@ try {
     await readFile(join(root, "request.json"), "utf8"),
     /Studio • lamp • pickup/,
   );
+  const report = await readFile(join(root, "scorecard.csv"), "utf8");
+  assert.match(report, /"Team","Studio","pass"/);
+  assert.match(report, /"Collection method","pickup","text mismatch"/);
+  const checks = ["#missing", "input", "[", "output"].map((selector) => ({
+    selector,
+    label: "test",
+    contains: "Studio",
+  }));
+  const result = await act({ op: "scorecard", checks });
+  assert.equal(result.passed, 1);
+  assert.deepEqual(
+    result.rows.slice(1).map((row) => row[2]),
+    ["missing", "ambiguous", "invalid selector", "pass"],
+  );
+  await act({ op: "check", selector: "#pickup", checked: true });
+  const fixed = await act({
+    op: "scorecard",
+    checks: [{ label: "Collection", selector: "output", contains: "pickup" }],
+  });
+  assert.equal(fixed.passed, 1);
   await session.page.setViewportSize({ width: 1160, height: 570 });
   await session.page.screenshot({ path: join(root, "equipment.png") });
   console.log(root);

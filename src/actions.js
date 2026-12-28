@@ -1,3 +1,4 @@
+import { criteria, scorecard } from "./scorecard.js";
 import { desktop } from "./desktop.js";
 import { z } from "zod";
 import { chromium } from "playwright-core";
@@ -13,7 +14,9 @@ import {
 import { join } from "node:path";
 
 const text = z.string().min(1).max(12000);
-const name = z.string().regex(/^[\p{L}\p{N}_-][\p{L}\p{N} ._-]{0,119}$/u);
+export const name = z
+  .string()
+  .regex(/^[\p{L}\p{N}_-][\p{L}\p{N} ._-]{0,119}$/u);
 const action = (op, fields = {}) =>
   z.strictObject({ op: z.literal(op), ...fields });
 const coordinate = z.number().int().nonnegative();
@@ -21,6 +24,7 @@ const coordinate = z.number().int().nonnegative();
 export const Action = z.discriminatedUnion("op", [
   action("open", { url: z.url({ protocol: /^https?$/ }) }),
   action("read"),
+  action("scorecard", { checks: criteria }),
   action("links"),
   action("table", { selector: text }),
   action("expect", { selector: text, contains: text }),
@@ -148,6 +152,8 @@ export class Computer {
             return rows;
           }),
         };
+      case "scorecard":
+        return scorecard(page, a.checks);
       case "expect":
         await page.locator(a.selector).waitFor({ state: "visible" });
         if (!(await page.locator(a.selector).innerText()).includes(a.contains))

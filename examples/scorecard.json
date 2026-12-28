@@ -1,0 +1,18 @@
+[
+  { "op": "open", "url": "http://127.0.0.1:8181/" },
+  { "op": "fill", "selector": "#team", "value": "Studio" },
+  { "op": "select", "selector": "#item", "value": "lamp" },
+  {
+    "op": "scorecard",
+    "checks": [
+      { "label": "Team", "selector": "output", "contains": "Studio" },
+      { "label": "Equipment", "selector": "output", "contains": "lamp" },
+      {
+        "label": "Collection method",
+        "selector": "output",
+        "contains": "pickup"
+      }
+    ]
+  },
+  { "op": "save", "format": "csv", "name": "scorecard.csv" }
+]

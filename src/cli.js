@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { workflow } from "./workflow.js";
+import { workflow, plan } from "./workflow.js";
 import { readFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { mkdirSync } from "node:fs";
@@ -23,6 +23,20 @@ const computer = new Computer(workspace);
 
 async function main() {
   if (command === "demo") return demo();
+  if (command === "preview") {
+    const steps = plan.parse(JSON.parse(await readFile(arg, "utf8")));
+    return console.log(
+      describe(
+        steps.map((action, i) => ({
+          step: i + 1,
+          ...action,
+          disabled: (process.env.PARROT_DENY ?? "")
+            .split(",")
+            .includes(action.op === "save" ? "create" : action.op),
+        })),
+      ),
+    );
+  }
   mkdirSync(home, { recursive: true, mode: 0o700 });
   const db = connect(join(home, "state.sqlite"));
   const approve =
@@ -67,7 +81,7 @@ async function main() {
       return console.log(describe(await act(JSON.parse(arg))));
     default:
       console.log(
-        'openparrot demo | workflow FILE | run "goal" [example-id] | history | show ID | resume ID | do JSON | mcp | review',
+        'openparrot demo | preview FILE | workflow FILE | run "goal" [example-id] | history | show ID | resume ID | do JSON | mcp | review',
       );
   }
 }
