@@ -36,6 +36,10 @@ Pick a project, open a [proposal](https://github.com/Dennisabari/Openparrot/issu
 
 Run `node examples/verify.mjs` to check the two equipment workflows in Chrome. The script intercepts navigation and uses a temporary output folder. Run `node docs/render.mjs` to regenerate the illustrated review prompts. Desktop adapter tests stub system commands. Manual tests should use a disposable account and a blank document.
 
+## Support Openparrot
+
+If you prefer to contribute financially, I welcome optional [USDT donations on TRON (TRC20)](README.md#support-openparrot). You’ll find the wallet address in the README.
+
 ## Collaborations and invitations
 
 Have a research idea, a speaking invitation or an engineering role you’d like to discuss? [Email me](mailto:Dennisabarijohn@gmail.com) or [message me on LinkedIn](https://www.linkedin.com/in/abaridennisjohn). For public technical discussions, use a GitHub issue so other contributors can learn from the conversation.

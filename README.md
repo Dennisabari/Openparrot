@@ -141,6 +141,18 @@ I’d love an honest review from anyone who tries Openparrot. Which action did y
 
 [Share a review on GitHub](https://github.com/Dennisabari/Openparrot/issues/new?template=review.md) or send me a private note. Please keep real customer data, private screenshots and credentials out of public reports. Follow [SECURITY.md](SECURITY.md) for vulnerabilities.
 
+## Support Openparrot
+
+If Openparrot helped you build something or learn how computer-use agents work, you can support continued development with an optional donation. I also appreciate bug reports, documentation improvements and reviews.
+
+**USDT on TRON (TRC20)**
+
+```text
+TMDFXCpJDu9s5jynr88gdsAr42WLLL1F1x
+```
+
+Please select the TRON (TRC20) network and check the full address in your wallet before sending.
+
 ## Talk to me
 
 I’m available for engineering roles, technical collaborations, conference talks, workshops and live demonstrations. If you’re building a team working on AI agents or computer use, I’d love to hear what you’re trying to solve. For a speaking invitation, please include the audience, date, time zone and format.
