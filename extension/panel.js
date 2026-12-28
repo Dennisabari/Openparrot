@@ -1,3 +1,6 @@
+import { skills, suggested, calendar, subtitles } from "./skills.js";
+import { actionKey } from "./planner.js";
+import { analyze as calculateRows, summary, pastedTable } from "./analysis.js";
 import { inspect, csv } from "./page.js";
 import { providers, propose } from "./model.js";
 import { compare, report, brief } from "./research.js";
@@ -63,6 +66,10 @@ async function home() {
   const view = revision;
   main.append($("#home").content.cloneNode(true));
   $("#demo").onclick = demo;
+  $("#library").onclick = skillLibrary;
+  $("#sheet").onclick = sheet;
+  $("#source").onchange = () =>
+    ($("#excerpt").hidden = $("#source").value !== "paste");
   $("#model").innerHTML = icon("sparkles");
   $("#model").append(
     config ? config.provider + " · " + config.model : "Connect AI",
@@ -73,7 +80,14 @@ async function home() {
   $("#ask").onsubmit = (e) => {
     e.preventDefault();
     if (!config) return settings();
-    if (draft.trim()) run("ai", draft.trim());
+    if ($("#source").value === "paste" && !$("#excerpt").value.trim())
+      return $("#excerpt").focus();
+    if (draft.trim())
+      run(
+        "ai",
+        draft.trim(),
+        $("#source").value === "paste" ? $("#excerpt").value.trim() : "",
+      );
   };
   for (const [mode, title, sub, img] of tools) {
     const b = button(
@@ -114,6 +128,191 @@ chrome.tabs.onUpdated.addListener((id, change, tab) => {
 });
 $("#settings").onclick = settings;
 $("#history").onclick = showHistory;
+
+async function skillLibrary() {
+  reset();
+  back();
+  const view = revision;
+  element("h1", "App skills");
+  element(
+    "p",
+    "Choose a starting prompt, then add your instructions. Use the current website or paste only what you want to share.",
+  );
+  const tab = await active();
+  if (view !== revision) return;
+  const first = suggested(tab?.url);
+  for (const [i, [title, apps, prompt]] of skills.entries()) {
+    const b = button(
+      "",
+      () => {
+        draft = prompt;
+        home().then(() => $("textarea")?.focus());
+      },
+      "tool",
+    );
+    const span = element("span", title, "", b);
+    element("small", apps, "", span);
+    b.insertAdjacentHTML("beforeend", icon("chevron-right"));
+    if (first === i && first > 0)
+      main.insertBefore(b, main.querySelector(".tool"));
+  }
+}
+
+function sheet() {
+  reset();
+  back();
+  element("h1", "Spreadsheet analysis");
+  element(
+    "p",
+    "Copy cells with a header row from Excel or Sheets. Calculate locally, or ask AI to choose a calculation. Only the headers and question go to the model after approval.",
+  );
+  const area = element("textarea", "", "box");
+  area.placeholder = "Paste a spreadsheet range here";
+  area.setAttribute("aria-label", "Spreadsheet data");
+  button(
+    "Use sample data",
+    () => {
+      area.value =
+        "Team\tStatus\tHours\nEditor\tFail\t6\nSync\tFail\t3\nEditor\tFail\t4\nSync\tPass\t2";
+      build();
+    },
+    "wide",
+  );
+  const controls = element("div");
+  area.oninput = build;
+  function build() {
+    controls.replaceChildren();
+    if (!area.value) return;
+    let rows;
+    try {
+      rows = pastedTable(area.value);
+    } catch (e) {
+      element("p", e.message, "error", controls);
+      return;
+    }
+    const columns = rows[0];
+    const box = element("section", "", "card", controls);
+    const pick = (title, choices) => {
+      const node = element("select", "", "", element("label", title, "", box));
+      for (const choice of choices)
+        node.add(new Option(choice || "None", choice));
+      return node;
+    };
+    const metric = pick("Calculation", [
+      "count",
+      "sum",
+      "average",
+      "min",
+      "max",
+      "unique",
+    ]);
+    const column = pick("Value column (ignored for count)", columns);
+    const group = pick("Group by", ["", ...columns]);
+    const filter = pick("Filter column", ["", ...columns]);
+    const equals = element("input", "", "", box);
+    equals.placeholder = "Exact value to include";
+    const output = element("section", "", "", controls);
+    function calculate(query) {
+      output.replaceChildren();
+      try {
+        const result = calculateRows(rows, query);
+        element("h2", "Calculated locally", "", output);
+        element("pre", summary(result), "", output);
+        download({ text: csv(result.rows), file: "analysis.csv" }, output);
+        output.scrollIntoView({ block: "nearest" });
+      } catch (err) {
+        element("p", err.message, "error", output);
+      }
+    }
+    button(
+      "Calculate",
+      () =>
+        calculate({
+          metric: metric.value,
+          column: column.value,
+          group: group.value || undefined,
+          filter: filter.value
+            ? { column: filter.value, equals: equals.value }
+            : undefined,
+        }),
+      "wide dark",
+      box,
+    );
+    if (!config) return;
+    const ask = element("input", "", "", box);
+    ask.placeholder = "Which team has the most failures?";
+    button(
+      "Ask AI about these columns",
+      async () => {
+        if (!ask.value.trim()) return ask.focus();
+        const input = {
+          task: ask.value,
+          page: {
+            targets: [],
+            text: "Only propose an analyze action for table 0.",
+            tables: [{ id: 0, headers: columns }],
+          },
+          previous: [],
+        };
+        reset();
+        back();
+        controller = new AbortController();
+        const { signal } = controller;
+        if (
+          !(await approve(
+            "Send headers and question?",
+            config.provider + "\n" + JSON.stringify(input, null, 2),
+            "Send once",
+          ))
+        )
+          return home();
+        try {
+          const plan = await propose(config, input, signal);
+          signal.throwIfAborted();
+          if (plan.op !== "analyze")
+            throw Error(
+              "Ask for a count, total, average, minimum, maximum or unique count.",
+            );
+          main.append(output);
+          calculate(plan.query);
+        } catch (err) {
+          if (!signal.aborted) element("p", err.message, "error");
+        }
+      },
+      "wide",
+      box,
+    );
+  }
+}
+
+function clarify(question) {
+  const box = element("section", "", "choice");
+  element("h2", "One detail needed", "", box);
+  element("p", question, "", box);
+  element(
+    "small",
+    "Do not enter credentials, payment details or private data.",
+    "",
+    box,
+  );
+  const input = element("input", "", "", box);
+  input.maxLength = 600;
+  input.placeholder = "Your reply";
+  return new Promise((resolve) => {
+    button(
+      "Add answer",
+      () => {
+        if (input.value.trim()) {
+          box.remove();
+          resolve(input.value.trim());
+        }
+      },
+      "dark wide",
+      box,
+    );
+    input.focus();
+  });
+}
 
 function settings() {
   reset();
@@ -450,7 +649,7 @@ function demo() {
   chrome.tabs.create({ url: chrome.runtime.getURL("lab.html") });
 }
 
-async function run(mode, title) {
+async function run(mode, title, pasted = "") {
   reset();
   back("Stop and return");
   controller = new AbortController();
@@ -460,12 +659,12 @@ async function run(mode, title) {
   try {
     const tab = await active();
     signal.throwIfAborted();
-    if (!/^https?:/.test(tab?.url))
+    if (!pasted && !/^https?:/.test(tab?.url))
       throw Error(
         "Open a normal website and click the Openparrot toolbar icon on that tab. Chrome settings and store pages are protected.",
       );
-    const url = tab.url;
-    element("div", new URL(url).host, "badge");
+    let url = pasted ? "" : tab.url;
+    element("div", pasted ? "Pasted text only" : new URL(url).host, "badge");
     let documentId;
     async function execute(operation, request = null) {
       const now = await active();
@@ -484,26 +683,43 @@ async function run(mode, title) {
         throw Error(
           "The page or target changed. Check the page before retrying.",
         );
-      if (out.result.error) throw Error(out.result.error);
+      if (out.result.error && !out.result.stale) throw Error(out.result.error);
       documentId = out.documentId;
       return out.result;
     }
-    const previous = [];
-    for (let round = 0; round < 8; round++) {
-      const consent = await approve(
-        "Read this page?",
-        url +
-          "\n\n" +
-          (mode === "clip"
-            ? "Add your selection, page title and URL to this session’s notebook."
-            : mode === "ai"
-              ? "Read up to 10,000 characters and 60 controls locally. You’ll review the data before sharing."
-              : "Process this tab locally. No data goes to an AI provider."),
-        "Read page",
-      );
+    const previous = [],
+      attempted = new Set();
+    const planBox = element("div");
+    for (let round = 0; round < 10; round++) {
+      if (round && !pasted) {
+        const current = await active();
+        signal.throwIfAborted();
+        if (
+          current.id !== tab.id ||
+          !current.url ||
+          new URL(current.url).origin !== new URL(url).origin
+        )
+          throw Error("Tab or site changed. Reconnect and start a new task.");
+        url = current.url;
+        documentId = undefined;
+      }
+      const consent =
+        pasted ||
+        (await approve(
+          "Read this page?",
+          url +
+            "\n\n" +
+            (mode === "clip"
+              ? "Add your selection, page title and URL to this session’s notebook."
+              : mode === "ai"
+                ? "Read visible text, controls, options and table headers locally. Review before sharing."
+                : "Process this tab locally. No data goes to an AI provider."),
+          "Read page",
+        ));
       if (!consent) return step("Read declined. Task stopped.");
       let page;
-      if (mode === "table") {
+      if (pasted) page = { text: pasted, targets: [], tables: [] };
+      else if (mode === "table") {
         const { options, token } = await execute("tables");
         const index = options.length === 1 ? 0 : await chooseTable(options);
         page = await execute("table", { token, index });
@@ -518,7 +734,7 @@ async function run(mode, title) {
         return notebook();
       }
       if (mode === "changes") return changes(page, url);
-      step("Read " + new URL(url).host);
+      if (!pasted) step("Read " + new URL(url).host);
       if (mode !== "ai") {
         if (page.count > 200) step("Showing the first 200 entries.");
         const text = page.rows ? csv(page.rows) : page.text;
@@ -528,19 +744,7 @@ async function run(mode, title) {
       }
       const { snapshotId, ...observation } = page;
       const input = { task: title, page: observation, previous };
-      const preview = [
-        "Your request",
-        title,
-        "",
-        "Page text",
-        page.text,
-        "",
-        "Page controls",
-        ...page.targets.map((t) =>
-          [t.tag, t.type, t.label, t.href, t.form].filter(Boolean).join(" · "),
-        ),
-        ...previous.map((p) => p.op + " · " + p.target + " · " + p.result),
-      ].join("\n");
+      const preview = JSON.stringify(input, null, 2);
       if (
         !(await approve(
           "Send to " + config.provider + "?",
@@ -557,19 +761,116 @@ async function run(mode, title) {
         busy.remove();
       }
       signal.throwIfAborted();
-      if (plan.op === "answer")
-        return finish(title, plan.text.slice(0, 50000), "answer.txt");
+      if (plan.plan.length) {
+        planBox.className = "card";
+        planBox.replaceChildren();
+        element("div", "PROPOSED PLAN", "badge", planBox);
+        for (const [i, task] of plan.plan.entries())
+          element("p", i + 1 + ". " + task, "", planBox);
+      }
+      if (plan.purpose) element("p", plan.purpose);
+      if (plan.op === "ask") {
+        const reply = await clarify(plan.question);
+        previous.push({ question: plan.question, reply });
+        continue;
+      }
+      if (plan.op === "subtitles") {
+        const file = subtitles(plan.cues);
+        if (!(await approve("Prepare subtitles?", file, "Prepare file")))
+          return step("Declined.");
+        return finish(title, file, "captions.srt");
+      }
+      if (plan.op === "calendar") {
+        const file = calendar(plan);
+        if (
+          !(await approve(
+            "Prepare a calendar file?",
+            plan.title +
+              "\n" +
+              plan.start +
+              " → " +
+              plan.end +
+              "\nLocal .ics file only. No invitation will be sent.",
+            "Prepare file",
+          ))
+        )
+          return step("Declined.");
+        return finish(title, file, "meeting.ics");
+      }
+      if (plan.op === "answer") {
+        const proof = plan.evidence.length
+          ? "\n\nMatched excerpts\n" + plan.evidence.join("\n")
+          : "";
+        const log = previous
+          .filter((item) => item.result)
+          .map((item) => item.op + " · " + item.target + " · " + item.result);
+        return finish(
+          title,
+          plan.text +
+            proof +
+            (log.length ? "\n\nActivity\n" + log.join("\n") : ""),
+          "answer.txt",
+        );
+      }
+      if (plan.op === "analyze") {
+        if (
+          !(await approve(
+            "Calculate on this page?",
+            JSON.stringify(
+              { table: page.tables[plan.table], ...plan.query },
+              null,
+              2,
+            ) +
+              "\nCalculation runs locally. Earlier page text may include table data. You can review the result before sending it.",
+            "Calculate",
+          ))
+        )
+          return step("Declined.");
+        const { rows } = await execute("analyze", {
+          id: plan.table,
+          snapshotId,
+        });
+        const analysis = calculateRows(rows, plan.query);
+        const result = summary(analysis);
+        element("pre", result);
+        download({ text: csv(analysis.rows), file: "analysis.csv" }, main);
+        if (
+          result.length > 10000 ||
+          !(await approve(
+            "Ask AI to interpret?",
+            "You will review the calculated result before sharing.",
+            "Continue",
+            "Finish",
+          ))
+        )
+          return finish(title, result, "analysis.txt");
+        previous.push({
+          op: "analyze",
+          target: "Table " + (plan.table + 1),
+          result,
+        });
+        continue;
+      }
       const target = page.targets[plan.id];
+      const signature = actionKey(plan, target);
+      if (attempted.has(signature))
+        throw Error(
+          "Stopped a repeated action. Inspect the page before trying again.",
+        );
       const request = { id: plan.id, target };
-      if (plan.op === "fill") request.value = plan.value;
-      const label =
-        plan.op === "click" ? "Click this control?" : "Fill this field?";
+      if (["fill", "select"].includes(plan.op)) request.value = plan.value;
+      if (plan.op === "check") request.checked = plan.checked;
+      const label = {
+        click: "Click this control?",
+        fill: "Fill this field?",
+        select: "Choose this option?",
+        check: "Change this checkbox?",
+      }[plan.op];
       if (
         !(await approve(
           label,
           [
             url,
-            "",
             "Target · " +
               (target.label || "Unlabeled") +
               " (" +
@@ -577,7 +878,11 @@ async function run(mode, title) {
               ")",
             target.href && "Link · " + target.href,
             target.form && "Form · " + target.form,
-            plan.op === "fill" && "Enter · " + JSON.stringify(plan.value),
+            plan.op === "select" &&
+              "Option · " +
+                target.options.find((o) => o.value === plan.value).label,
+            plan.op === "check" && (plan.checked ? "Check" : "Uncheck"),
+            plan.value !== undefined && "Value · " + JSON.stringify(plan.value),
             "This may send information or change the page.",
           ]
             .filter(Boolean)
@@ -585,19 +890,47 @@ async function run(mode, title) {
         ))
       )
         return step("Action declined. Task stopped.");
+      attempted.add(signature);
       const result = await execute(plan.op, { ...request, snapshotId });
+      if (result.stale) {
+        element("p", result.error, "error");
+        if (
+          !(await approve(
+            "Replan from this page?",
+            "The original target changed. Read a fresh snapshot and review a new proposal.",
+            "Replan",
+            "Stop",
+          ))
+        )
+          return;
+        attempted.delete(signature);
+        previous.push({
+          op: plan.op,
+          target: target.label,
+          result: result.error,
+        });
+        continue;
+      }
       step(result.text);
       previous.push({ op: plan.op, target: target.label, result: result.text });
-      if (plan.op === "click") return finish(title, result.text);
+      if (result.verified === false)
+        return finish(title, result.text, "outcome.txt");
       if (
         !(await approve(
           "Continue this task?",
-          "Read the updated page for the next step, or finish here.",
+          "Review the updated page before another step. A click alone cannot confirm success.",
           "Continue",
           "Finish",
         ))
       )
-        return finish(title, result.text);
+        return finish(
+          title,
+          previous
+            .map((p) => p.result)
+            .filter(Boolean)
+            .join("\n"),
+          "activity.txt",
+        );
     }
     step("Step limit reached. Check the page.");
   } catch (error) {

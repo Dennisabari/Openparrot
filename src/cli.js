@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { installedApps } from "./apps.js";
 import { workflow, plan } from "./workflow.js";
 import { readFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
@@ -23,6 +24,7 @@ const computer = new Computer(workspace);
 
 async function main() {
   if (command === "demo") return demo();
+  if (command === "apps") return console.log(describe(installedApps()));
   if (command === "preview") {
     const steps = plan.parse(JSON.parse(await readFile(arg, "utf8")));
     return console.log(
@@ -81,7 +83,7 @@ async function main() {
       return console.log(describe(await act(JSON.parse(arg))));
     default:
       console.log(
-        'openparrot demo | preview FILE | workflow FILE | run "goal" [example-id] | history | show ID | resume ID | do JSON | mcp | review',
+        'openparrot apps | demo | preview FILE | workflow FILE | run "goal" [example-id] | history | show ID | resume ID | do JSON | mcp | review',
       );
   }
 }

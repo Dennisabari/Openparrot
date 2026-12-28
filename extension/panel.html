@@ -24,12 +24,26 @@
         </button>
       </section>
       <div class="tab" id="tab"></div>
+      <div class="row shortcuts">
+        <button id="library">✦ App skills</button
+        ><button id="sheet">Spreadsheet lab</button>
+      </div>
       <form id="ask" class="box">
         <textarea
           maxlength="1800"
           required
           placeholder="What would you like me to do on this page?"
           aria-label="Describe a task"
+        ></textarea>
+        <select id="source" aria-label="Source">
+          <option value="page">Current page</option>
+          <option value="paste">Pasted text only</option></select
+        ><textarea
+          id="excerpt"
+          maxlength="16000"
+          hidden
+          placeholder="Paste only the text to share"
+          aria-label="Pasted source"
         ></textarea>
         <div class="row">
           <button type="button" id="model"></button

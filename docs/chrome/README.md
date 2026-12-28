@@ -65,7 +65,21 @@ Click **Connect AI**. Choose OpenAI, Anthropic, Gemini or DeepSeek. Enter a supp
 
 Try “Summarize this article in three bullet points” or “Fill the issue title with ‘Missing edits after switching notes’ and stop.” The extension asks before reading, before sending data to your provider and before each proposed click or edit. Inspect the text, target and destination. If you decline, the pending operation stops. Earlier steps remain in effect.
 
-The assistant can answer, fill plain text fields or click a link or button. It pauses after each edit and ends after a click. Check the website for the actual outcome. It cannot operate other desktop applications. For cross-application workflows see the [full project](../../README.md).
+The assistant can propose a click, text edit, checkbox change or single selection. Review the target and approve each step. Choose **Continue** for a fresh read on the same tab and origin. If a control changed, inspect the page before choosing **Replan**. Tasks have a ten-round limit. A successful click alone cannot prove the website saved anything.
+
+## App skills and Spreadsheet lab
+
+Choose **App skills** to start from a task template. Select **Pasted text only** to work from an excerpt without reading a page. This works well with Notion, Google Docs and other editors whose content may be hidden inside a canvas or frame. Templates do not grant account access.
+
+| App skills | Spreadsheet lab |
+| --- | --- |
+| ![Task library](skills.png) | ![Grouped spreadsheet analysis](sheet.png) |
+
+- **Meeting planning** — Give the date, times and time zone. Review the calendar file and import it yourself. Preparing an ICS sends no invitations.
+- **Video captions** — Paste a timestamped transcript. Download the SRT and check wording and timing in your editor. Audio transcription is outside this workflow.
+- **Spreadsheet lab** — Copy cells with headers from Excel or Sheets. For example, sum Hours grouped by Team. Use plain decimal numbers and inspect skipped rows. Manual calculations run locally. Optional AI query planning shares headers and your question after approval. In Current page mode, visible page text can include cell values.
+
+For native apps, see the [launch catalog and desktop examples](../apps.md).
 
 ## Privacy and control
 

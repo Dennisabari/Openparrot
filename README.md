@@ -2,7 +2,7 @@
 
 **An open-source computer-use agent with a Chrome side panel, a command-line interface and an MCP server.**
 
-[**Run the interactive demo →**](https://dennisabari.github.io/Openparrot/) · [Download Chrome 0.2.0](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Installation guide](docs/chrome/README.md) · [Developer guide](docs/integration.md)
+[**Run the interactive demo →**](https://dennisabari.github.io/Openparrot/) · [Download Chrome 0.3.0](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Installation guide](docs/chrome/README.md) · [Developer guide](docs/integration.md)
 
 I’m [Dennis Abari](https://www.linkedin.com/in/abaridennisjohn), a Software Engineer and Generalist AI Trainer. I built Openparrot to explore a question you can test yourself. **How can an agent do useful work while you stay in control of what happens next?**
 
@@ -16,9 +16,21 @@ Watch Openparrot filter the reports, write a line in each editor build and switc
 
 Folio is a working sample app with a deliberately faulty editor. The demonstration uses scripted actions and fictional reports. It never connects to your issue tracker. [Follow the walkthrough](docs/walkthrough.md) or [download the standalone HTML demo](https://github.com/Dennisabari/Openparrot/raw/refs/heads/main/Openparrot-Demo.html).
 
+## Which apps can I use?
+
+The [app guide](docs/apps.md) lists **68 launch targets** across macOS (58), Windows (42) and Linux (39). Some IDs share an application. Run `node src/cli.js apps` after setup to see likely matches on your computer.
+
+Through the CLI or MCP, ask Openparrot to open Chrome, find text in Word, or step through a Shotcut timeline. It uses the screen, mouse and keyboard with your approval. You can also open an app yourself. Linux desktop input requires X11.
+
+In Chrome, choose from **12 app skills**. Try turning meeting notes into a Notion-ready summary, drafting an Outlook reply or preparing captions for a video editor. Use pasted text for work inside an inaccessible editor. Check each result before sending or importing it.
+
+| Choose a skill | Analyze spreadsheet cells |
+| --- | --- |
+| ![Chrome task templates](docs/chrome/skills.png) | ![Grouped results from a pasted range](docs/chrome/sheet.png) |
+
 ## Try it in Chrome without a terminal
 
-The [Chrome extension](extension) works beside the tab you choose on Windows, macOS and Linux. The six quick actions run locally without an AI key.
+The [Chrome extension](extension) works beside the tab you choose on Windows, macOS and Linux. Spreadsheet lab and the six quick actions run locally without an AI key.
 
 | What you want to do | Choose |
 | --- | --- |
@@ -97,7 +109,7 @@ Add this entry to your client's MCP server settings. Replace both absolute paths
       "args": ["/absolute/path/Openparrot/src/cli.js", "mcp"],
       "env": {
         "PARROT_HOME": "/absolute/path/Openparrot/.openparrot",
-        "PARROT_DENY": "screen,point,type,key"
+        "PARROT_DENY": "launch,apps,shortcut,screen,point,type,key"
       }
     }
   }
@@ -122,7 +134,7 @@ Use an interactive terminal. Set the provider key in your environment using your
 ```sh
 export PROVIDER=openai
 export MODEL=gpt-4.1-mini
-export PARROT_DENY=screen,point,type,key
+export PARROT_DENY=launch,apps,shortcut,screen,point,type,key
 node src/cli.js run "Read https://example.com and save a summary with its source URL in research.md"
 ```
 

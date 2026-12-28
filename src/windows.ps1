@@ -13,6 +13,10 @@ public static class ParrotPointer {
 [void][ParrotPointer]::SetProcessDPIAware()
 $action = ConvertFrom-Json -InputObject $env:PARROT_INPUT
 switch ($action.op) {
+    'shortcut' {
+        $shortcuts = @{ find='f'; save='s'; undo='z'; bold='b'; italic='i'; newTab='t'; addressBar='l'; selectAll='a'; zoomIn='='; zoomOut='-' }
+        [System.Windows.Forms.SendKeys]::SendWait('^' + $shortcuts[$action.name])
+    }
     'screen' {
         $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
         $image = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
@@ -40,7 +44,8 @@ switch ($action.op) {
         [System.Windows.Forms.SendKeys]::SendWait(($literal -join ''))
     }
     'key' {
-        $keys = @{ Enter='ENTER'; Escape='ESC'; Tab='TAB'; Backspace='BACKSPACE'; Down='DOWN'; Up='UP' }
+        $keys = @{ Enter='ENTER'; Escape='ESC'; Tab='TAB'; Backspace='BACKSPACE'; Down='DOWN'; Up='UP'; Left='LEFT'; Right='RIGHT'; Home='HOME'; End='END'; Space='SPACE' }
+        if ($action.key -eq 'Space') { [System.Windows.Forms.SendKeys]::SendWait(' '); break }
         [System.Windows.Forms.SendKeys]::SendWait('{' + $keys[$action.key] + '}')
     }
     default { throw 'Unknown desktop operation' }

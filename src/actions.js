@@ -1,3 +1,5 @@
+import { applications, launchApp, installedApps } from "./apps.js";
+import { analyze } from "../extension/analysis.js";
 import { criteria, scorecard } from "./scorecard.js";
 import { desktop } from "./desktop.js";
 import { z } from "zod";
@@ -24,6 +26,29 @@ const coordinate = z.number().int().nonnegative();
 export const Action = z.discriminatedUnion("op", [
   action("open", { url: z.url({ protocol: /^https?$/ }) }),
   action("read"),
+  action("apps"),
+  action("shortcut", {
+    name: z.enum([
+      "find",
+      "save",
+      "undo",
+      "bold",
+      "italic",
+      "newTab",
+      "addressBar",
+      "selectAll",
+      "zoomIn",
+      "zoomOut",
+    ]),
+  }),
+  action("launch", { app: z.enum(Object.keys(applications)) }),
+  action("analyze", {
+    selector: text,
+    metric: z.enum(["count", "unique", "sum", "average", "min", "max"]),
+    column: text.optional(),
+    group: text.optional(),
+    filter: z.strictObject({ column: text, equals: text }).optional(),
+  }),
   action("scorecard", { checks: criteria }),
   action("links"),
   action("table", { selector: text }),
@@ -41,7 +66,19 @@ export const Action = z.discriminatedUnion("op", [
   action("point", { x: coordinate, y: coordinate }),
   action("type", { value: text }),
   action("key", {
-    key: z.enum(["Enter", "Tab", "Escape", "Backspace", "Down", "Up"]),
+    key: z.enum([
+      "Enter",
+      "Tab",
+      "Escape",
+      "Backspace",
+      "Down",
+      "Up",
+      "Left",
+      "Right",
+      "Space",
+      "Home",
+      "End",
+    ]),
   }),
 ]);
 
@@ -109,9 +146,12 @@ export class Computer {
   }
 
   async execute(a) {
+    if (a.op === "apps") return installedApps();
+    if (a.op === "launch") return launchApp(a.app);
     if (["list", "load", "edit", "create", "move"].includes(a.op))
       return files(this.root, a);
-    if (["screen", "point", "type", "key"].includes(a.op)) return desktop(a);
+    if (["screen", "point", "type", "key", "shortcut"].includes(a.op))
+      return desktop(a);
     this.session ??= await launch(process.env.PARROT_HEADLESS === "1");
     const { page } = this.session;
     switch (a.op) {
@@ -137,6 +177,11 @@ export class Computer {
               ]),
           ),
         };
+      case "analyze": {
+        const { selector, op, ...query } = a;
+        const table = await this.execute({ op: "table", selector });
+        return { url: table.url, ...analyze(table.rows, query) };
+      }
       case "table":
         return {
           url: page.url(),

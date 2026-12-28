@@ -7,6 +7,11 @@ import { join } from "node:path";
 
 const run = promisify(execFile);
 const codes = {
+  Left: 123,
+  Right: 124,
+  Space: 49,
+  Home: 115,
+  End: 119,
   Enter: 36,
   Escape: 53,
   Tab: 48,
@@ -15,6 +20,18 @@ const codes = {
   Up: 126,
 };
 
+const shortcuts = {
+  find: "f",
+  save: "s",
+  undo: "z",
+  bold: "b",
+  italic: "i",
+  newTab: "t",
+  addressBar: "l",
+  selectAll: "a",
+  zoomIn: "=",
+  zoomOut: "-",
+};
 const windowsScript = new URL("./windows.ps1", import.meta.url);
 
 export async function dispatch(a, platform, env, execute) {
@@ -44,10 +61,17 @@ export async function dispatch(a, platform, env, execute) {
         "Desktop requires a graphical X11 session. Log into Xorg or use browser/file actions.",
       );
     if (a.op === "screen") return execute("scrot", ["-o", a.path], options);
-    const key = { Enter: "Return", Backspace: "BackSpace" }[a.key] ?? a.key;
+    const key =
+      { Enter: "Return", Backspace: "BackSpace", Space: "space" }[a.key] ??
+      a.key;
     const args = {
       point: ["mousemove", String(a.x), String(a.y), "click", "1"],
       key: ["key", key],
+      shortcut: [
+        "key",
+        "ctrl+" +
+          ({ zoomIn: "equal", zoomOut: "minus" }[a.name] ?? shortcuts[a.name]),
+      ],
       type: ["type", "--delay", "5", "--", a.value],
     }[a.op];
     return execute("xdotool", args, { ...options, timeout: 180000 });
@@ -59,6 +83,11 @@ export async function dispatch(a, platform, env, execute) {
     point: "click at {" + a.x + ", " + a.y + "}",
     type: "keystroke (item 1 of args)",
     key: "key code " + codes[a.key],
+    shortcut:
+      "keystroke" +
+      " " +
+      JSON.stringify(shortcuts[a.name]) +
+      " using command down",
   }[a.op];
   return execute(
     "/usr/bin/osascript",

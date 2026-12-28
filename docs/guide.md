@@ -31,10 +31,14 @@ Each command starts a new process. For browser sessions use MCP or `run` so the 
 | create | name, content | Write a new file only |
 | edit | name, find, replacement | Replace a unique literal passage after creating a .bak copy |
 | move | name, to | Rename within the workspace without overwriting |
+| apps | none | Discover [native apps](apps.md) |
+| launch | app | Request a catalog ID such as chrome or shotcut |
+| shortcut | name | find, save, undo, bold, italic, newTab, addressBar, selectAll, zoomIn or zoomOut |
+| analyze | selector, metric, optional column, group and filter | Compute count, unique, sum, average, min or max on an HTML table. A filter takes column and equals. |
 | screen | none | Capture the primary display or X11 desktop as PNG |
 | point | x, y | Click at desktop coordinates |
 | type | value | Send keystrokes to the focused application |
-| key | key | Enter, Tab, Escape, Backspace, Up or Down |
+| key | key | Enter, Tab, Escape, Backspace, Up, Down, Left, Right, Space, Home or End |
 
 Use a Playwright selector like `role=button[name="Search"]` or `input[name="q"]`. If it matches multiple elements, read again and narrow the selector. The browser starts with a clean profile. Set `PARROT_HEADLESS=1` to hide it. A changed URL during review cancels the action. Changes on the same URL can still alter the target.
 
@@ -64,7 +68,7 @@ Open a blank TextEdit, Notepad or Linux text editor document. Run the command be
 node src/cli.js do '{"op":"type","value":"Hello from Openparrot"}'
 ```
 
-All desktop operations wait three seconds after approval. Focus is the operator's responsibility. Screen pixels may differ from logical points on Retina displays. Coordinate clicks and non-US keyboard layouts can be unreliable. Verify each outcome. Avoid capturing private windows.
+Screen capture and desktop input operations wait three seconds after approval. Focus is the operator's responsibility. Screen pixels may differ from logical points on Retina displays. Coordinate clicks and non-US keyboard layouts can be unreliable. Verify each outcome. Avoid capturing private windows.
 
 ## Recovery
 

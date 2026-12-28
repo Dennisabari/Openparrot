@@ -119,13 +119,25 @@ export function inspect(mode, request, url) {
     label: clean(
       el.labels?.[0]?.innerText ||
         el.getAttribute("aria-label") ||
-        el.innerText ||
+        (el.tagName !== "SELECT" && el.innerText) ||
         el.placeholder ||
         el.name ||
         el.title,
     ),
     href: el.tagName === "A" ? el.href : "",
     form: el.form?.action || "",
+    ...(el.tagName === "SELECT"
+      ? {
+          options: Array.from(el.options)
+            .filter((o) => !o.matches(":disabled"))
+            .slice(0, 50)
+            .map((o) => ({
+              label: clean(o.text),
+              value: o.value.slice(0, 240),
+            })),
+        }
+      : {}),
+    ...(el.type === "checkbox" ? { checked: el.checked } : {}),
   });
   const allowed = (el) =>
     visible(el) &&
@@ -138,17 +150,58 @@ export function inspect(mode, request, url) {
   if (mode === "snapshot") {
     const elements = [
       ...document.querySelectorAll(
-        "a[href],button,input:not([type]),input[type=text],input[type=email],input[type=search],textarea",
+        "a[href],button,input:not([type]),input[type=text],input[type=email],input[type=search],input[type=checkbox],select:not([multiple]),textarea",
       ),
     ]
       .filter(allowed)
       .slice(0, 60);
     const targets = elements.map(describe);
     const snapshotId = crypto.randomUUID();
-    globalThis.openparrotTargets = { elements, targets, snapshotId };
-    return { text, targets, snapshotId };
+    const nodes = [...document.querySelectorAll("table")]
+      .filter(visible)
+      .slice(0, 10);
+    const tables = nodes.map((table, id) => ({
+      id,
+      headers: Array.from(table.rows[0]?.cells || [])
+        .slice(0, 40)
+        .map((c) => clean(c.innerText)),
+      rows: table.rows.length - 1,
+    }));
+    globalThis.openparrotTargets = {
+      elements,
+      targets,
+      snapshotId,
+      nodes,
+      tables,
+      values: elements.map((el) => el.value),
+    };
+    return { text, targets, tables, snapshotId };
   }
   const state = globalThis.openparrotTargets;
+  if (mode === "analyze") {
+    const table = state?.nodes[request.id];
+    if (
+      !table?.isConnected ||
+      !visible(table) ||
+      state.snapshotId !== request.snapshotId
+    )
+      return { error: "Table changed. Read the page again." };
+    if (
+      table.rows.length > 501 ||
+      Array.from(table.rows).some((r) => r.cells.length > 40)
+    )
+      return { error: "Choose a smaller table (500 data rows, 40 columns)." };
+    const rows = Array.from(table.rows, (r) =>
+      Array.from(r.cells, (c) => c.innerText.trim()),
+    );
+    if (
+      JSON.stringify(rows[0]) !==
+        JSON.stringify(state.tables[request.id].headers) ||
+      JSON.stringify(rows).length > 250000
+    )
+      return { error: "Headers changed or table too large." };
+    return { rows };
+  }
   const el = state?.elements[request.id];
   if (
     !el?.isConnected ||
@@ -156,12 +209,34 @@ export function inspect(mode, request, url) {
     state.snapshotId !== request.snapshotId ||
     JSON.stringify(describe(el, request.id)) !==
       JSON.stringify(state.targets[request.id]) ||
-    JSON.stringify(Object.entries(state.targets[request.id]).sort()) !==
-      JSON.stringify(Object.entries(request.target).sort())
+    state.values[request.id] !== el.value ||
+    JSON.stringify(
+      state.targets[request.id],
+      Object.keys(state.targets[request.id]).concat("label", "value").sort(),
+    ) !==
+      JSON.stringify(
+        request.target,
+        Object.keys(request.target).concat("label", "value").sort(),
+      )
   )
-    throw Error("Target changed");
+    return { error: "Target changed. No action was taken.", stale: true };
   globalThis.openparrotTargets = null;
-  if (mode === "fill" && el.matches("input,textarea")) {
+  if (mode === "check" && el.matches("input[type=checkbox]")) {
+    if (el.checked !== request.checked) el.click();
+    const verified = el.isConnected && el.checked === request.checked;
+    return {
+      verified,
+      text: verified
+        ? "Checkbox state confirmed."
+        : "Checkbox outcome uncertain.",
+    };
+  }
+  if (
+    (mode === "fill" && el.matches("input:not([type=checkbox]),textarea")) ||
+    (mode === "select" &&
+      el.matches("select:not([multiple])") &&
+      state.targets[request.id].options.some((o) => o.value === request.value))
+  ) {
     el.focus();
     Object.getOwnPropertyDescriptor(
       Object.getPrototypeOf(el),
@@ -170,8 +245,9 @@ export function inspect(mode, request, url) {
     el.dispatchEvent(new Event("input", { bubbles: true }));
     el.dispatchEvent(new Event("change", { bubbles: true }));
     return {
+      verified: el.isConnected && el.value === request.value,
       text:
-        el.value === request.value
+        el.isConnected && el.value === request.value
           ? "Field updated."
           : "Check the field. The page changed its value.",
     };

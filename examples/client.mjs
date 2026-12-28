@@ -10,7 +10,7 @@ const transport = new StdioClientTransport({
   env: {
     PARROT_HOME: resolve(process.env.PARROT_HOME || ".openparrot"),
     PARROT_DENY:
-      "point,screen,type,key,click,fill,check,select,create,edit,move,load,list",
+      "launch,apps,shortcut,point,screen,type,key,click,fill,check,select,create,edit,move,load,list",
   },
 });
 async function computer(action) {

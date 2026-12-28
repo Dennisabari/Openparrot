@@ -217,8 +217,76 @@ try {
   await panel.locator(".error").waitFor();
   assert.equal(await site.inputValue("#team"), "");
   console.log("Replaced target correctly rejected");
+  await click("Replan");
+  await click("Read page");
+  await click("Send once");
+  await click("Approve once");
+  await click("Finish");
+  assert.equal(await site.inputValue("#team"), "Studio");
+  await click("New task");
+  const replies = [
+    { op: "select", value: "lamp", plan: ["Pick equipment", "Verify pickup"] },
+    { op: "check", checked: true },
+    { op: "answer", text: "Done", evidence: ["Studio"] },
+    {
+      op: "calendar",
+      title: "Review",
+      start: "2027-03-01T09:00Z",
+      end: "2027-03-01T10:00Z",
+    },
+    { op: "subtitles", cues: [{ start: 0, end: 1200, text: "Welcome" }] },
+  ];
+  await panel.route("https://api.openai.com/**", async (route) => {
+    const { page } = JSON.parse(
+      route.request().postDataJSON().messages[1].content,
+    );
+    const action = replies.shift();
+    if (action.op === "select")
+      action.id = page.targets.find((t) => t.tag === "SELECT").id;
+    if (action.op === "check")
+      action.id = page.targets.find((t) => t.type === "checkbox").id;
+    if (["calendar", "subtitles"].includes(action.op))
+      assert.equal(page.targets.length, 0);
+    await route.fulfill({
+      json: { choices: [{ message: { content: JSON.stringify(action) } }] },
+    });
+  });
+  await panel.fill("#ask textarea:first-child", "Select lamp for pickup.");
+  await panel.click(".send");
+  for (let i = 0; i < 3; i++) {
+    await click("Read page");
+    await click("Send once");
+    if (i < 2) {
+      await click("Approve once");
+      await click("Continue");
+    }
+  }
+  await panel.getByText("Download answer.txt").waitFor();
+  assert.equal(await site.inputValue("#item"), "lamp");
+  assert.equal(await site.isChecked("#pickup"), true);
+  await click("New task");
+  for (const name of ["meeting.ics", "captions.srt"]) {
+    await panel.selectOption("#source", "paste");
+    await panel.fill("#excerpt", "Example only");
+    await panel.fill("#ask textarea:first-child", "Create a local export");
+    await panel.click(".send");
+    await click("Send once");
+    await click("Prepare file");
+    const [file] = await Promise.all([
+      panel.waitForEvent("download"),
+      click("Download " + name),
+    ]);
+    assert.match(
+      await readFile(await file.path(), "utf8"),
+      /BEGIN:VCALENDAR|Welcome/,
+    );
+    await click("New task");
+  }
+  console.log(
+    "Recovery, multi-step controls, pasted-only context, calendar and captions passed",
+  );
 } catch (e) {
-  console.log(await panelRef.locator("body").innerText());
+  if (panelRef) console.log(await panelRef.locator("body").innerText());
   throw e;
 } finally {
   await ctx.close();
