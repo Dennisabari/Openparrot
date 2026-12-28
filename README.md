@@ -1,6 +1,10 @@
 # Openparrot
 
-**An open-source computer-use agent for Windows, macOS and Linux (X11).**
+**An open-source computer-use agent with a Chrome extension for Windows, macOS and Linux.**
+
+[**Download Openparrot for Chrome (ZIP)**](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Installation guide](docs/chrome/README.md) · [See the extension in action](#try-it-in-chrome-without-a-terminal)
+
+New to computer-use AI? Open the Chrome side panel and choose **Try the demo**. You’ll compare prices, review a draft order and decide whether to let it proceed. The practice store is simulated, so you can explore both choices without spending money or connecting an AI account.
 
 I’m [Dennis Abari](https://www.linkedin.com/in/abaridennisjohn), a Software Engineer and Generalist AI Trainer. I built Openparrot to explore a question you can test on your own computer. **How do we give a model the ability to act while keeping a person in control of what happens next?**
 
@@ -14,13 +18,21 @@ I use this example to teach three separate skills. The agent has to **observe** 
 
 ## Try it in Chrome without a terminal
 
-[**Download the Chrome extension preview**](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Illustrated setup guide](docs/chrome/README.md)
+I built the Chrome extension for anyone who wants to try Openparrot on a familiar webpage. It runs beside your chosen tab. You can watch each step, decline a request and open the clock icon to review recent results.
 
-Extract the ZIP, open `chrome://extensions`, enable **Developer mode** and select **Load unpacked**. Choose the folder containing `manifest.json`. Click Openparrot in Chrome’s toolbar and choose **Try the demo**. This preview is installed manually on Windows, macOS and Linux.
+| What you want to do | How to start |
+| --- | --- |
+| Save an article or gather sources | Choose **Page notes** or **Collect links**. Both work locally. |
+| Open website data in Excel or Google Sheets | Choose **Export a table**, check the preview and download the CSV. |
+| Ask questions or fill a field | Choose **Connect AI** and enter your provider key. Review what will be shared before sending it. |
+
+**Installation preview** · [Download ZIP](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Illustrated setup guide](docs/chrome/README.md) · [Source code](extension)
+
+This preview is distributed through GitHub and isn’t listed in the Chrome Web Store. Extract the ZIP, open `chrome://extensions`, enable **Developer mode** and select **Load unpacked**. Choose the folder containing `manifest.json`. Click Openparrot in Chrome’s toolbar and choose **Try the demo**. This preview is installed manually on Windows, macOS and Linux.
 
 <img src="docs/chrome/home.png" width="30%" alt="Start a guided demonstration"> <img src="docs/chrome/approval.png" width="30%" alt="Approve or decline a practice submission"> <img src="docs/chrome/export.png" width="30%" alt="Review and download table data">
 
-Try the practice task, collect links, save notes or export a table without an API key. Connect a model if you want help understanding a page or filling a form. You review the data before it leaves Chrome and approve each proposed change.
+The extension works inside Chrome. For native desktop actions on Windows, macOS or Linux X11, use the [full agent](#run-an-agent-directly). [Tell me how the extension worked for you](https://github.com/Dennisabari/Openparrot/issues/new?template=review.md).
 
 
 ## How the agent works
