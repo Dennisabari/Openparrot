@@ -155,7 +155,8 @@ Scan with your wallet or copy the address below. The QR code contains only the a
 TMDFXCpJDu9s5jynr88gdsAr42WLLL1F1x
 ```
 
-Please select the TRON (TRC20) network and check the full address in your wallet before sending.
+> [!IMPORTANT]
+> **Before sending USDT, select the TRON (TRC20) network.** After scanning the QR code or pasting the address, compare the entire recipient address in your wallet with the one printed above. If the address or network doesn't match, do not send.
 
 ## Talk to me
 
