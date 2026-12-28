@@ -12,6 +12,17 @@ I use this example to teach three separate skills. The agent has to **observe** 
 
 [Run the demo](#try-it-in-two-minutes) · [Follow the pictures](docs/walkthrough.md) · [Integrate with your app](docs/integration.md) · [Contribute](CONTRIBUTING.md) · [Contact me](#talk-to-me)
 
+## Try it in Chrome without a terminal
+
+[**Download the Chrome extension preview**](https://raw.githubusercontent.com/Dennisabari/Openparrot/main/Openparrot-Chrome.zip) · [Illustrated setup guide](docs/chrome/README.md)
+
+Extract the ZIP, open `chrome://extensions`, enable **Developer mode** and select **Load unpacked**. Choose the folder containing `manifest.json`. Click Openparrot in Chrome’s toolbar and choose **Try the demo**. This preview is installed manually on Windows, macOS and Linux.
+
+<img src="docs/chrome/home.png" width="30%" alt="Start a guided demonstration"> <img src="docs/chrome/approval.png" width="30%" alt="Approve or decline a practice submission"> <img src="docs/chrome/export.png" width="30%" alt="Review and download table data">
+
+Try the practice task, collect links, save notes or export a table without an API key. Connect a model if you want help understanding a page or filling a form. You review the data before it leaves Chrome and approve each proposed change.
+
+
 ## How the agent works
 
 A model can propose a small action such as `{"op":"read"}`. Openparrot checks that the request has the right shape, checks your disabled operations, and asks for approval. After approval, the browser, file or desktop adapter carries out that action. The result gives the model evidence for its next decision.

@@ -44,3 +44,9 @@ If you prefer to contribute financially, I welcome optional [USDT donations on T
 ## Collaborations and invitations
 
 Want to invite me to an AI training project, discuss an engineering role or book a talk? [Email me](mailto:Dennisabarijohn@gmail.com) or [message me on LinkedIn](https://www.linkedin.com/in/abaridennisjohn). For public technical discussions, use a GitHub issue so other contributors can learn from the conversation.
+
+## Test the Chrome extension
+
+Run `node node_modules/playwright-core/cli.js install chromium --no-shell` and `node examples/verify-extension.mjs` after installing dependencies. The test uses a temporary profile, grants the test copy access to a loopback fixture and mocks an AI response. It loads the panel document directly. Verify the actual toolbar gesture separately by following the [setup guide](docs/chrome/README.md).
+
+After editing extension files, recreate the ZIP from inside the extension folder with `zip -r ../Openparrot-Chrome.zip manifest.json *.js panel.html style.css icons -x '*.DS_Store'`. Check that manifest.json sits at the archive root and that the ZIP contains no test permissions or credentials.

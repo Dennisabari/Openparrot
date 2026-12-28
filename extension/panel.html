@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Openparrot</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/parrot.svg" alt="" width="33" /><strong>Openparrot</strong
+      ><button id="history" aria-label="History" title="History">
+        <img src="icons/history.svg" alt="" /></button
+      ><button id="settings" aria-label="AI settings" title="AI settings">
+        <img src="icons/settings.svg" alt="" />
+      </button>
+    </header>
+    <main></main>
+    <template id="home">
+      <section class="hero">
+        <h1>See Openparrot<br />in action</h1>
+        <button id="demo" class="dark">
+          <img src="icons/play.svg" alt="" />Try the demo
+        </button>
+      </section>
+      <div class="tab" id="tab"></div>
+      <form id="ask" class="box">
+        <textarea
+          maxlength="1800"
+          required
+          placeholder="What would you like me to do on this page?"
+          aria-label="Describe a task"
+        ></textarea>
+        <div class="row">
+          <button type="button" id="model"></button
+          ><button aria-label="Start task" class="dark send">
+            <img src="icons/arrow-up.svg" alt="" />
+          </button>
+        </div>
+      </form>
+      <div class="row heading">
+        <h2>Quick actions</h2>
+        <small>No AI key needed</small>
+      </div>
+      <div id="tools"></div>
+      <p class="foot">
+        <img src="icons/shield-check.svg" alt="" />You approve each step.
+      </p>
+    </template>
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>
